@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "pipeline": [
+    {
+      "name": "noop",
+      "type": "noop"
+    }
+  ],
+  "output": {
+    "indent": 2,
+    "sort_keys": false
+  }
+}
