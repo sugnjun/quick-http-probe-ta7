@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "flowkit"
+version = "0.1.0"
+description = "零依赖、可组合的 JSON 管线工具"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+
+[project.scripts]
+flowkit = "flowkit.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["flowkit*"]
+
+[tool.setuptools.data-files]
+"share/flowkit" = ["config/default.json"]
