@@ -30,3 +30,45 @@ class OutputConfig:
     indent: int | None = 2
     sort_keys: bool = False
 
+    def overridden(
+        self,
+        *,
+        indent: int | None = None,
+        sort_keys: bool | None = None,
+    ) -> OutputConfig:
+        """返回应用了命令行覆盖项的新配置。"""
+        return replace(
+            self,
+            indent=self.indent if indent is None else indent,
+            sort_keys=self.sort_keys if sort_keys is None else sort_keys,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class PipelineConfig:
+    """完整且已校验的管线配置。"""
+
+    version: int
+    stages: tuple[StageConfig, ...]
+    output: OutputConfig
+    source: Path
+
+
+def validate_indent(value: Any, label: str = "indent") -> int | None:
+    """校验 JSON 缩进值，防止异常大的缩进造成无效输出。"""
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, int):
+        raise ConfigError(f"{label} 必须是整数或 null")
+    if not 0 <= value <= MAX_OUTPUT_INDENT:
+        raise ConfigError(f"{label} 必须在 0 到 {MAX_OUTPUT_INDENT} 之间")
+    return value
+
+
+def load_config(path: str | Path) -> PipelineConfig:
+    """读取并校验指定配置文件。"""
+    candidate = Path(path).expanduser()
+    if not candidate.exists():
+        raise ConfigError(f"配置文件不存在: {candidate}")
+    if not candidate.is_file():
+        raise ConfigError(f"配置路径不是文件: {candidate}")
