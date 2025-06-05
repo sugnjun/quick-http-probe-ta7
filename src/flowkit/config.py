@@ -72,3 +72,38 @@ def load_config(path: str | Path) -> PipelineConfig:
         raise ConfigError(f"配置文件不存在: {candidate}")
     if not candidate.is_file():
         raise ConfigError(f"配置路径不是文件: {candidate}")
+
+    try:
+        text = candidate.read_text(encoding="utf-8")
+    except UnicodeDecodeError as exc:
+        raise ConfigError(f"配置文件不是有效的 UTF-8 文本: {candidate}") from exc
+    except OSError as exc:
+        raise ConfigError(f"无法读取配置文件 {candidate}: {exc}") from exc
+
+    try:
+        raw: Any = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise ConfigError(
+            f"{candidate}: JSON 解析失败（第 {exc.lineno} 行第 {exc.colno} 列: {exc.msg}）"
+        ) from exc
+
+    return _parse_config(raw, candidate)
+
+
+def load_default_config() -> PipelineConfig:
+    """按源码目录、安装目录、当前目录的顺序查找默认配置。"""
+    source_root = Path(__file__).resolve().parents[2]
+    candidates = (
+        source_root / "config" / DEFAULT_CONFIG_FILENAME,
+        Path(sys.prefix) / "share" / "flowkit" / DEFAULT_CONFIG_FILENAME,
+        Path(sys.base_prefix) / "share" / "flowkit" / DEFAULT_CONFIG_FILENAME,
+        Path.cwd() / "config" / DEFAULT_CONFIG_FILENAME,
+    )
+
+    seen: set[Path] = set()
+    for candidate in candidates:
+        if candidate in seen:
+            continue
+        seen.add(candidate)
+        if candidate.is_file():
+            return load_config(candidate)
