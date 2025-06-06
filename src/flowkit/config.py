@@ -139,3 +139,42 @@ def _parse_config(raw: Any, source: Path) -> PipelineConfig:
             raise ConfigError(f"{source}: {label}.name 必须是非空且无首尾空白的字符串")
         if any(character.isspace() for character in name):
             raise ConfigError(f"{source}: {label}.name 不能包含空白字符")
+
+        stage_type = raw_stage.get("type")
+        if stage_type != "noop":
+            raise ConfigError(
+                f"{source}: {label}.type 仅支持 'noop'，实际为 {stage_type!r}"
+            )
+        stages.append(StageConfig(name=name, type=stage_type))
+
+    names = [stage.name for stage in stages]
+    if len(names) != len(set(names)):
+        raise ConfigError(f"{source}: pipeline 阶段名称不能重复")
+
+    raw_output = raw.get("output", {})
+    if not isinstance(raw_output, dict):
+        raise ConfigError(f"{source}: output 必须是对象")
+    _reject_unknown_keys(raw_output, {"indent", "sort_keys"}, "output", source)
+
+    indent = validate_indent(raw_output.get("indent"), f"{source}: output.indent")
+    sort_keys = raw_output.get("sort_keys", False)
+    if not isinstance(sort_keys, bool):
+        raise ConfigError(f"{source}: output.sort_keys 必须是布尔值")
+
+    return PipelineConfig(
+        version=version,
+        stages=tuple(stages),
+        output=OutputConfig(indent=indent, sort_keys=sort_keys),
+        source=source,
+    )
+
+
+def _reject_unknown_keys(
+    mapping: dict[str, Any],
+    allowed: set[str],
+    label: str,
+    source: Path,
+) -> None:
+    unknown = sorted(set(mapping) - allowed)
+    if unknown:
+        raise ConfigError(f"{source}: {label} 包含未知字段: {', '.join(unknown)}")
