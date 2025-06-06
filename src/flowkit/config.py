@@ -107,3 +107,35 @@ def load_default_config() -> PipelineConfig:
         seen.add(candidate)
         if candidate.is_file():
             return load_config(candidate)
+
+    searched = "\n  - ".join(str(candidate) for candidate in seen)
+    raise ConfigError(f"找不到默认配置文件，已查找:\n  - {searched}")
+
+
+def _parse_config(raw: Any, source: Path) -> PipelineConfig:
+    if not isinstance(raw, dict):
+        raise ConfigError(f"{source}: 配置根节点必须是 JSON 对象")
+    _reject_unknown_keys(raw, {"version", "pipeline", "output"}, "配置根节点", source)
+
+    version = raw.get("version")
+    if version != CONFIG_VERSION:
+        raise ConfigError(
+            f"{source}: version 必须是 {CONFIG_VERSION}，实际为 {version!r}"
+        )
+
+    raw_pipeline = raw.get("pipeline")
+    if not isinstance(raw_pipeline, list):
+        raise ConfigError(f"{source}: pipeline 必须是数组")
+
+    stages: list[StageConfig] = []
+    for index, raw_stage in enumerate(raw_pipeline):
+        label = f"pipeline[{index}]"
+        if not isinstance(raw_stage, dict):
+            raise ConfigError(f"{source}: {label} 必须是对象")
+        _reject_unknown_keys(raw_stage, {"name", "type"}, label, source)
+
+        name = raw_stage.get("name")
+        if not isinstance(name, str) or not name.strip() or name != name.strip():
+            raise ConfigError(f"{source}: {label}.name 必须是非空且无首尾空白的字符串")
+        if any(character.isspace() for character in name):
+            raise ConfigError(f"{source}: {label}.name 不能包含空白字符")
