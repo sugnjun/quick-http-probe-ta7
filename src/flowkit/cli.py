@@ -1,0 +1,80 @@
+"""FlowKit 命令行入口。"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from .config import load_config, load_default_config, validate_indent
+from .errors import FlowkitError
+from .jsonio import parse_json_text, read_json_text, render_json, write_json_text
+from .pipeline import run_noop_pipeline
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """构建 CLI 参数解析器。"""
+    parser = argparse.ArgumentParser(
+        prog="flowkit",
+        description="读取 JSON 输入并执行 no-op 管线，然后输出 JSON。",
+    )
+    parser.add_argument(
+        "input",
+        nargs="?",
+        default="-",
+        metavar="INPUT",
+        help="输入 JSON 文件路径；省略或 '-' 表示标准输入",
+    )
+    parser.add_argument(
+        "-c",
+        "--config",
+        type=Path,
+        metavar="PATH",
+        help="配置文件路径；默认读取项目 config/default.json",
+    )
+    parser.add_argument(
+        "-o",
+        "--output",
+        default="-",
+        metavar="PATH",
+        help="输出文件路径；默认写入标准输出",
+    )
+    parser.add_argument(
+        "--indent",
+        type=int,
+        default=None,
+        metavar="N",
+        help="覆盖配置中的输出缩进，范围 0 到 8",
+    )
+    parser.add_argument(
+        "--sort-keys",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+        help="覆盖配置中的键排序设置",
+    )
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    """运行 CLI，成功返回 0，用户错误返回 2。"""
+    args = build_parser().parse_args(argv)
+    try:
+        config = (
+            load_config(args.config) if args.config is not None else load_default_config()
+        )
+        if args.indent is not None:
+            validate_indent(args.indent, "命令行参数 --indent")
+        output = config.output.overridden(
+            indent=args.indent,
+            sort_keys=args.sort_keys,
+        )
+
+        text = read_json_text(args.input)
+        source_name = "<stdin>" if str(args.input) == "-" else str(args.input)
+        payload = parse_json_text(text, source_name)
+        result = run_noop_pipeline(payload, config)
+        write_json_text(args.output, render_json(result, output))
+    except FlowkitError as exc:
+        print(f"flowkit: {exc}", file=sys.stderr)
+        return 2
+    return 0
