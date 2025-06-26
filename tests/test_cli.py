@@ -57,3 +57,23 @@ class CliTests(unittest.TestCase):
         self.assertEqual(status, 0)
         self.assertEqual(stdout.getvalue(), '{\n"a": 1,\n"b": 2\n}\n')
 
+    def test_invalid_indent_override(self) -> None:
+        stderr = io.StringIO()
+        with redirect_stderr(stderr):
+            status = main(["--indent", "9"])
+
+        self.assertEqual(status, 2)
+        self.assertIn("--indent", stderr.getvalue())
+
+    def test_invalid_json(self) -> None:
+        stdin = io.StringIO('{"a": }')
+        stderr = io.StringIO()
+        with redirect_stdin(stdin), redirect_stderr(stderr):
+            status = main([])
+
+        self.assertEqual(status, 2)
+        self.assertIn("JSON 解析失败", stderr.getvalue())
+
+
+if __name__ == "__main__":
+    unittest.main()
