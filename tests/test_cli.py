@@ -39,3 +39,21 @@ class CliTests(unittest.TestCase):
             output_path = root / "output.json"
             config_path.write_text(json.dumps(config), encoding="utf-8")
             input_path.write_text('{"b": 2, "a": 1}', encoding="utf-8")
+
+            status = main([str(input_path), "-c", str(config_path), "-o", str(output_path)])
+
+            self.assertEqual(status, 0)
+            self.assertEqual(
+                output_path.read_text(encoding="utf-8"),
+                '{"a": 1, "b": 2}\n',
+            )
+
+    def test_indent_override(self) -> None:
+        stdin = io.StringIO('{"b": 2, "a": 1}')
+        stdout = io.StringIO()
+        with redirect_stdin(stdin), redirect_stdout(stdout):
+            status = main(["--indent", "0", "--sort-keys"])
+
+        self.assertEqual(status, 0)
+        self.assertEqual(stdout.getvalue(), '{\n"a": 1,\n"b": 2\n}\n')
+
