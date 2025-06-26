@@ -19,3 +19,23 @@ class CliTests(unittest.TestCase):
         stdout = io.StringIO()
         with redirect_stdin(stdin), redirect_stdout(stdout):
             status = main([])
+
+        self.assertEqual(status, 0)
+        self.assertEqual(
+            json.loads(stdout.getvalue()),
+            {"b": 2, "a": 1},
+        )
+
+    def test_custom_config_and_output_file(self) -> None:
+        config = {
+            "version": 1,
+            "pipeline": [{"name": "noop", "type": "noop"}],
+            "output": {"indent": None, "sort_keys": True},
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            config_path = root / "config.json"
+            input_path = root / "input.json"
+            output_path = root / "output.json"
+            config_path.write_text(json.dumps(config), encoding="utf-8")
+            input_path.write_text('{"b": 2, "a": 1}', encoding="utf-8")
