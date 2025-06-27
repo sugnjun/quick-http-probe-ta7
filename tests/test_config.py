@@ -37,3 +37,17 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(config.stages, ())
         self.assertIsNone(config.output.indent)
         self.assertTrue(config.output.sort_keys)
+
+    def test_rejects_unsupported_stage_type(self) -> None:
+        raw = {
+            "version": 1,
+            "pipeline": [{"name": "transform", "type": "upper"}],
+            "output": {},
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bad.json"
+            path.write_text(json.dumps(raw), encoding="utf-8")
+
+            with self.assertRaisesRegex(ConfigError, "仅支持 'noop'"):
+                load_config(path)
+
