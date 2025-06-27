@@ -14,3 +14,26 @@ from flowkit.errors import ConfigError
 class ConfigTests(unittest.TestCase):
     def test_load_default_config(self) -> None:
         config = load_default_config()
+
+        self.assertEqual(config.version, 1)
+        self.assertEqual([stage.name for stage in config.stages], ["noop"])
+        self.assertEqual([stage.type for stage in config.stages], ["noop"])
+        self.assertEqual(config.output.indent, 2)
+        self.assertFalse(config.output.sort_keys)
+        self.assertTrue(config.source.is_file())
+
+    def test_explicit_config_overrides_default(self) -> None:
+        raw = {
+            "version": 1,
+            "pipeline": [],
+            "output": {"indent": None, "sort_keys": True},
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "custom.json"
+            path.write_text(json.dumps(raw), encoding="utf-8")
+
+            config = load_config(path)
+
+        self.assertEqual(config.stages, ())
+        self.assertIsNone(config.output.indent)
+        self.assertTrue(config.output.sort_keys)
