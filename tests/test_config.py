@@ -51,3 +51,27 @@ class ConfigTests(unittest.TestCase):
             with self.assertRaisesRegex(ConfigError, "仅支持 'noop'"):
                 load_config(path)
 
+    def test_rejects_duplicate_stage_name(self) -> None:
+        raw = {
+            "version": 1,
+            "pipeline": [
+                {"name": "noop", "type": "noop"},
+                {"name": "noop", "type": "noop"},
+            ],
+            "output": {},
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bad.json"
+            path.write_text(json.dumps(raw), encoding="utf-8")
+
+            with self.assertRaisesRegex(ConfigError, "名称不能重复"):
+                load_config(path)
+
+    def test_rejects_unknown_field(self) -> None:
+        raw = {"version": 1, "pipeline": [], "output": {}, "typo": True}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bad.json"
+            path.write_text(json.dumps(raw), encoding="utf-8")
+
+            with self.assertRaisesRegex(ConfigError, "未知字段: typo"):
+                load_config(path)
