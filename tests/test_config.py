@@ -75,3 +75,21 @@ class ConfigTests(unittest.TestCase):
 
             with self.assertRaisesRegex(ConfigError, "未知字段: typo"):
                 load_config(path)
+
+    def test_rejects_invalid_indent(self) -> None:
+        raw = {"version": 1, "pipeline": [], "output": {"indent": 99}}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bad.json"
+            path.write_text(json.dumps(raw), encoding="utf-8")
+
+            with self.assertRaisesRegex(ConfigError, "必须在 0 到 8 之间"):
+                load_config(path)
+
+    def test_missing_config(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(ConfigError, "配置文件不存在"):
+                load_config(Path(directory) / "missing.json")
+
+
+if __name__ == "__main__":
+    unittest.main()
