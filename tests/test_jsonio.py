@@ -27,3 +27,19 @@ class JsonIoTests(unittest.TestCase):
         with self.assertRaisesRegex(InputError, "第 1 行第 7 列"):
             parse_json_text('{"a": }', "<test>")
 
+    def test_render_respects_indent_and_sort(self) -> None:
+        rendered = render_json(
+            {"b": 2, "a": "中文"},
+            OutputConfig(indent=2, sort_keys=True),
+        )
+
+        self.assertEqual(rendered, '{\n  "a": "中文",\n  "b": 2\n}\n')
+
+    def test_render_rejects_non_finite_number(self) -> None:
+        with self.assertRaisesRegex(OutputError, "无法序列化"):
+            render_json(float("nan"), OutputConfig())
+
+    def test_round_trip_file(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "payload.json"
+            path.write_text('{"ok": true}', encoding="utf-8")
