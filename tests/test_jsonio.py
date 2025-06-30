@@ -43,3 +43,21 @@ class JsonIoTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory) / "payload.json"
             path.write_text('{"ok": true}', encoding="utf-8")
+
+            payload = parse_json_text(read_json_text(path), str(path))
+            write_json_text(path, render_json(payload, OutputConfig(indent=None)))
+
+            self.assertEqual(path.read_text(encoding="utf-8"), '{"ok": true}\n')
+
+    def test_stdin_and_stdout(self) -> None:
+        stdin = io.StringIO('{"a": 1}')
+        stdout = io.StringIO()
+        with redirect_stdin(stdin), redirect_stdout(stdout):
+            text = read_json_text("-")
+            write_json_text(
+                "-",
+                render_json(
+                    parse_json_text(text, "<stdin>"),
+                    OutputConfig(indent=None),
+                ),
+            )
