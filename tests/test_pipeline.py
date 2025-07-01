@@ -1,0 +1,45 @@
+"""no-op 管线测试。"""
+
+from __future__ import annotations
+
+import unittest
+from dataclasses import replace
+from pathlib import Path
+
+from flowkit.config import OutputConfig, PipelineConfig, StageConfig
+from flowkit.errors import PipelineError
+from flowkit.pipeline import NoOpPipeline, run_noop_pipeline
+
+
+def make_config(*stages: StageConfig) -> PipelineConfig:
+    return PipelineConfig(
+        version=1,
+        stages=tuple(stages),
+        output=OutputConfig(),
+        source=Path("test-config.json"),
+    )
+
+
+class PipelineTests(unittest.TestCase):
+    def test_preserves_object_identity(self) -> None:
+        payload = {"b": [1, 2], "a": None}
+        config = make_config(StageConfig(name="noop", type="noop"))
+
+        result = run_noop_pipeline(payload, config)
+
+        self.assertIs(result, payload)
+        self.assertEqual(result, {"b": [1, 2], "a": None})
+
+    def test_empty_pipeline_is_noop(self) -> None:
+        self.assertEqual(run_noop_pipeline("text", make_config()), "text")
+
+    def test_unsupported_stage_is_rejected_at_runtime(self) -> None:
+        stage = replace(StageConfig(name="bad", type="noop"), type="transform")
+        pipeline = NoOpPipeline(make_config(stage))
+
+        with self.assertRaisesRegex(PipelineError, "不受支持"):
+            pipeline.run({"value": 1})
+
+
+if __name__ == "__main__":
+    unittest.main()
