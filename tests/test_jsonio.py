@@ -61,3 +61,15 @@ class JsonIoTests(unittest.TestCase):
                     OutputConfig(indent=None),
                 ),
             )
+
+        self.assertEqual(stdout.getvalue(), '{"a": 1}\n')
+
+    def test_missing_input_file(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "missing.json"
+            with self.assertRaisesRegex(InputError, "无法读取输入文件"):
+                read_json_text(path)
+
+
+if __name__ == "__main__":
+    unittest.main()
