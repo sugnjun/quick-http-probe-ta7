@@ -18,7 +18,6 @@ from .models import (
 
 CONFIG_VERSION = 1
 DEFAULT_CONFIG_FILENAME = "default.json"
-MAX_OUTPUT_INDENT = 8
 
 
 @dataclass(frozen=True, slots=True)
