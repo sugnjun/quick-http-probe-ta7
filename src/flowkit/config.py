@@ -81,6 +81,7 @@ def load_default_config() -> PipelineConfig:
 
 
 def _parse_config(raw: Any, source: Path) -> PipelineConfig:
+    """把已解析的 JSON 值归一化为 PipelineConfig。"""
     if not isinstance(raw, dict):
         raise ConfigError(f"{source}: 配置根节点必须是 JSON 对象")
     _reject_unknown_keys(raw, {"version", "pipeline", "output"}, "配置根节点", source)
