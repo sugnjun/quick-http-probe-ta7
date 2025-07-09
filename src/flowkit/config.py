@@ -131,7 +131,7 @@ def _parse_config(raw: Any, source: Path) -> PipelineConfig:
         raise ConfigError(f"{source}: output.sort_keys 必须是布尔值")
 
     return PipelineConfig(
-        version=version,
+        version=CONFIG_VERSION,
         stages=tuple(stages),
         output=OutputConfig(indent=indent, sort_keys=sort_keys),
         source=source,
