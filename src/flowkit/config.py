@@ -87,7 +87,7 @@ def _parse_config(raw: Any, source: Path) -> PipelineConfig:
     _reject_unknown_keys(raw, {"version", "pipeline", "output"}, "配置根节点", source)
 
     version = raw.get("version")
-    if version != CONFIG_VERSION:
+    if version != CONFIG_VERSION or isinstance(version, bool):
         raise ConfigError(
             f"{source}: version 必须是 {CONFIG_VERSION}，实际为 {version!r}"
         )
