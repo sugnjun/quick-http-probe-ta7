@@ -144,6 +144,13 @@ def _reject_unknown_keys(
     label: str,
     source: Path,
 ) -> None:
+    """拒绝未知字段；对非字符串 JSON 键也给出明确诊断。"""
+    non_string = sorted(key for key in mapping if not isinstance(key, str))
+    if non_string:
+        raise ConfigError(
+            f"{source}: {label} 包含非字符串字段名: "
+            + ", ".join(repr(key) for key in non_string)
+        )
     unknown = sorted(set(mapping) - allowed)
     if unknown:
         raise ConfigError(f"{source}: {label} 包含未知字段: {', '.join(unknown)}")
