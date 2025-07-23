@@ -12,3 +12,18 @@ from .errors import ConfigError
 
 MAX_OUTPUT_INDENT = 8
 
+
+@dataclass(frozen=True, slots=True)
+class StageConfig:
+    """单个管线段的配置。"""
+
+    name: str
+    type: str
+
+
+@dataclass(frozen=True, slots=True)
+class OutputConfig:
+    """JSON 输出格式配置。"""
+
+    indent: int | None = 2
+    sort_keys: bool = False
