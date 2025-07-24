@@ -27,3 +27,10 @@ class OutputConfig:
 
     indent: int | None = 2
     sort_keys: bool = False
+
+    def __post_init__(self) -> None:
+        """实例化时也校验字段，便于程序化构造安全使用。"""
+        validate_indent(self.indent)
+        if not isinstance(self.sort_keys, bool):
+            raise ConfigError("output.sort_keys 必须是布尔值")
+
