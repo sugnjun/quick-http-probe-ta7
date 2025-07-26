@@ -34,3 +34,24 @@ class OutputConfig:
         if not isinstance(self.sort_keys, bool):
             raise ConfigError("output.sort_keys 必须是布尔值")
 
+    def overridden(
+        self,
+        *,
+        indent: int | None = None,
+        sort_keys: bool | None = None,
+    ) -> OutputConfig:
+        """返回应用了命令行覆盖项的新配置。"""
+        if indent is not None:
+            validate_indent(indent, "命令行参数 --indent")
+        if sort_keys is not None and not isinstance(sort_keys, bool):
+            raise ConfigError("命令行参数 --sort-keys 必须是布尔值")
+        return replace(
+            self,
+            indent=self.indent if indent is None else indent,
+            sort_keys=self.sort_keys if sort_keys is None else sort_keys,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class PipelineConfig:
+    """完整且已校验的管线配置。"""
