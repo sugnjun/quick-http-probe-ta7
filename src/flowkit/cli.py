@@ -9,6 +9,7 @@ from pathlib import Path
 from .config import load_config, load_default_config
 from .errors import ConfigError, FlowkitError
 from .jsonio import parse_json_text, read_json_text, render_json, write_json_text
+from .models import validate_indent
 from .pipeline import run_noop_pipeline
 
 
