@@ -22,7 +22,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "input",
         nargs="?",
-        default="-",
+        default=None,
         metavar="INPUT",
         help="输入 JSON 文件路径；省略或 '-' 表示标准输入",
     )
