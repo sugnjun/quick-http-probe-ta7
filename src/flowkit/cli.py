@@ -27,6 +27,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="输入 JSON 文件路径；省略或 '-' 表示标准输入",
     )
     parser.add_argument(
+        "--input",
+        dest="input_option",
+        default=None,
+        metavar="PATH",
+        help="输入 JSON 文件路径（等价于位置参数 INPUT）",
+    )
+    parser.add_argument(
         "-c",
         "--config",
         type=Path,
