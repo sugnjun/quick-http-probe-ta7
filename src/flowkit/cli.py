@@ -67,6 +67,12 @@ def main(argv: list[str] | None = None) -> int:
     """运行 CLI，成功返回 0，用户错误返回 2。"""
     args = build_parser().parse_args(argv)
     try:
+        if args.input is not None and args.input_option is not None:
+            raise ConfigError("INPUT 与 --input 不能同时使用")
+        input_path = args.input_option if args.input_option is not None else args.input
+        if input_path is None:
+            input_path = "-"
+
         config = (
             load_config(args.config) if args.config is not None else load_default_config()
         )
