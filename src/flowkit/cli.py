@@ -83,8 +83,8 @@ def main(argv: list[str] | None = None) -> int:
             sort_keys=args.sort_keys,
         )
 
-        text = read_json_text(args.input)
-        source_name = "<stdin>" if str(args.input) == "-" else str(args.input)
+        text = read_json_text(input_path)
+        source_name = "<stdin>" if str(input_path) == "-" else str(input_path)
         payload = parse_json_text(text, source_name)
         result = run_noop_pipeline(payload, config)
         write_json_text(args.output, render_json(result, output))
