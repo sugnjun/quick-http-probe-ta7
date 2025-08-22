@@ -74,6 +74,25 @@ class CliTests(unittest.TestCase):
         self.assertEqual(status, 2)
         self.assertIn("JSON 解析失败", stderr.getvalue())
 
+    def test_input_option(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            input_path = Path(directory) / "input.json"
+            input_path.write_text('{"value": 42}', encoding="utf-8")
+            stdout = io.StringIO()
+            with redirect_stdout(stdout):
+                status = main(["--input", str(input_path)])
+
+            self.assertEqual(status, 0)
+            self.assertEqual(json.loads(stdout.getvalue()), {"value": 42})
+
+    def test_input_positional_and_option_conflict(self) -> None:
+        stderr = io.StringIO()
+        with redirect_stderr(stderr):
+            status = main(["a.json", "--input", "b.json"])
+
+        self.assertEqual(status, 2)
+        self.assertIn("不能同时使用", stderr.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()
