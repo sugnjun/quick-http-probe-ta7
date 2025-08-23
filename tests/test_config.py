@@ -9,6 +9,7 @@ from pathlib import Path
 
 from flowkit.config import load_config, load_default_config
 from flowkit.errors import ConfigError
+from flowkit.models import OutputConfig, StageConfig, validate_indent
 
 
 class ConfigTests(unittest.TestCase):
