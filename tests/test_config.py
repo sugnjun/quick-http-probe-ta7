@@ -91,6 +91,45 @@ class ConfigTests(unittest.TestCase):
             with self.assertRaisesRegex(ConfigError, "配置文件不存在"):
                 load_config(Path(directory) / "missing.json")
 
+    def test_models_smoke(self) -> None:
+        stage = StageConfig(name="noop", type="noop")
+        self.assertEqual(stage.name, "noop")
+        self.assertEqual(stage.type, "noop")
+
+        output = OutputConfig(indent=4, sort_keys=False)
+        overridden = output.overridden(indent=0, sort_keys=True)
+        self.assertEqual(overridden.indent, 0)
+        self.assertTrue(overridden.sort_keys)
+        # 原对象保持不变。
+        self.assertEqual(output.indent, 4)
+        self.assertFalse(output.sort_keys)
+
+    def test_validate_indent_edges(self) -> None:
+        self.assertIsNone(validate_indent(None))
+        self.assertEqual(validate_indent(0), 0)
+        self.assertEqual(validate_indent(8), 8)
+        with self.assertRaisesRegex(ConfigError, "必须是整数或 null"):
+            validate_indent(True)
+        with self.assertRaisesRegex(ConfigError, "必须在 0 到 8 之间"):
+            validate_indent(-1)
+
+    def test_rejects_bool_version(self) -> None:
+        raw = {"version": True, "pipeline": [], "output": {}}
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bad.json"
+            path.write_text(json.dumps(raw), encoding="utf-8")
+
+            with self.assertRaisesRegex(ConfigError, "version 必须是 1"):
+                load_config(path)
+
+    def test_rejects_invalid_json_text(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "bad.json"
+            path.write_text("{broken", encoding="utf-8")
+
+            with self.assertRaisesRegex(ConfigError, "JSON 解析失败"):
+                load_config(path)
+
 
 if __name__ == "__main__":
     unittest.main()
