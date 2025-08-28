@@ -93,6 +93,7 @@ CLI 成功时返回 `0`；配置、输入或输出错误返回 `2`，错误信�
 - `output.indent` 可为 `null` 或 `0` 到 `8` 的整数；`output.sort_keys` 必须为布尔值。
 - 配置中的未知字段会被拒绝并给出明确错误，避免拼写错误被静默忽略。
 - `noop` 阶段会校验配置有效性，但不修改 JSON 值。
+- 配置在加载后归一化为不可变 dataclass（`PipelineConfig`、`StageConfig`、`OutputConfig`），定义于 `src/flowkit/models.py`；`flowkit.config` 保持兼容导出。
 
 ## 项目结构
 
