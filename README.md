@@ -105,6 +105,7 @@ CLI 成功时返回 `0`；配置、输入或输出错误返回 `2`，错误信�
 │   ├── __main__.py          # python -m flowkit 入口
 │   ├── cli.py               # 命令行参数与错误处理
 │   ├── config.py            # 配置加载和校验
+│   ├── models.py            # 强类型配置 dataclass
 │   ├── errors.py            # 异常类型
 │   ├── jsonio.py            # JSON 读写与渲染
 │   └── pipeline.py          # no-op 管线
