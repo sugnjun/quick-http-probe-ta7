@@ -27,6 +27,8 @@ __all__ = [
     "PipelineConfig",
     "PipelineExecutor",
     "PipelineError",
+    "PipelineLoader",
+    "Result",
     "StageConfig",
     "load_config",
     "load_default_config",
