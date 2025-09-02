@@ -25,6 +25,7 @@ __all__ = [
     "NoOpPipeline",
     "OutputError",
     "PipelineConfig",
+    "PipelineExecutor",
     "PipelineError",
     "StageConfig",
     "load_config",
