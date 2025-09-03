@@ -40,5 +40,6 @@ __all__ = [
     "get_logger",
     "load_config",
     "load_default_config",
+    "load_pipeline",
     "run_noop_pipeline",
 ]
