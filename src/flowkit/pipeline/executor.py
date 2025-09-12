@@ -33,3 +33,30 @@ class PipelineExecutor:
         self._loader = PipelineLoader(registry)
         self._logger = logger if logger is not None else get_logger()
 
+    def run(self, payload: Any, config: PipelineConfig) -> Result:
+        """按配置顺序执行步骤；任一步骤失败立即停止并携带已完成步骤结果。"""
+        started = time.perf_counter()
+        steps: list[StepResult] = []
+        try:
+            loaded = self._loader.load(config)
+        except PipelineError as exc:
+            duration_ms = (time.perf_counter() - started) * 1000
+            log_event(
+                self._logger,
+                PIPELINE_FAILURE,
+                "pipeline.failed",
+                stage="load",
+                success=False,
+                error=str(exc),
+                duration_ms=duration_ms,
+            )
+            return Result.failed(exc, tuple(steps), duration_ms)
+
+        source = str(config.source)
+        log_event(
+            self._logger,
+            PIPELINE_START,
+            "pipeline.started",
+            step_count=len(loaded),
+            source=source,
+        )
