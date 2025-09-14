@@ -175,3 +175,29 @@ class PipelineExecutor:
                 success=True,
                 duration_ms=step_result.duration_ms,
             )
+
+        duration_ms = (time.perf_counter() - started) * 1000
+        log_event(
+            self._logger,
+            PIPELINE_SUCCESS,
+            "pipeline.succeeded",
+            step_count=len(steps),
+            success=True,
+            duration_ms=duration_ms,
+            source=source,
+        )
+        return Result.ok(current, tuple(steps), duration_ms)
+
+
+def execute_pipeline(
+    payload: Any,
+    config: PipelineConfig,
+    *,
+    registry: StepRegistry | None = None,
+    logger: logging.Logger | None = None,
+) -> Result:
+    """使用默认或指定注册中心执行管线并返回 Result。"""
+    return PipelineExecutor(registry, logger=logger).run(payload, config)
+
+
+__all__ = ["PipelineExecutor", "execute_pipeline", "load_pipeline"]
