@@ -60,3 +60,98 @@ class PipelineExecutor:
             step_count=len(loaded),
             source=source,
         )
+
+        current = payload
+        for step in loaded:
+            context = StepContext(
+                index=step.index,
+                name=step.name,
+                step_type=step.step_type,
+                logger=self._logger,
+            )
+            log_event(
+                self._logger,
+                STAGE_START,
+                "step.started",
+                stage=step.name,
+                stage_index=step.index,
+                stage_type=step.step_type,
+                source=source,
+            )
+            step_started = time.perf_counter()
+            try:
+                current = step.definition.handler(current, context)
+            except FlowkitError as exc:
+                error = PipelineError(
+                    f"阶段 {step.name!r}（索引 {step.index}，类型 {step.step_type!r}）执行失败: {exc}"
+                )
+                error.__cause__ = exc
+                step_result = StepResult(
+                    index=step.index,
+                    name=step.name,
+                    step_type=step.step_type,
+                    success=False,
+                    error=error,
+                    duration_ms=(time.perf_counter() - step_started) * 1000,
+                )
+                steps.append(step_result)
+                duration_ms = (time.perf_counter() - started) * 1000
+                log_event(
+                    self._logger,
+                    STAGE_FAILURE,
+                    "step.failed",
+                    stage=step.name,
+                    stage_index=step.index,
+                    stage_type=step.step_type,
+                    success=False,
+                    error=str(error),
+                    duration_ms=step_result.duration_ms,
+                )
+                log_event(
+                    self._logger,
+                    PIPELINE_FAILURE,
+                    "pipeline.failed",
+                    step_count=len(steps),
+                    success=False,
+                    error=str(error),
+                    duration_ms=duration_ms,
+                    source=source,
+                )
+                return Result.failed(error, tuple(steps), duration_ms)
+            except Exception as exc:
+                error = PipelineError(
+                    f"阶段 {step.name!r}（索引 {step.index}，类型 {step.step_type!r}）抛出未预期异常: {exc}"
+                )
+                error.__cause__ = exc
+                step_result = StepResult(
+                    index=step.index,
+                    name=step.name,
+                    step_type=step.step_type,
+                    success=False,
+                    error=error,
+                    duration_ms=(time.perf_counter() - step_started) * 1000,
+                )
+                steps.append(step_result)
+                duration_ms = (time.perf_counter() - started) * 1000
+                log_event(
+                    self._logger,
+                    STAGE_FAILURE,
+                    "step.failed",
+                    stage=step.name,
+                    stage_index=step.index,
+                    stage_type=step.step_type,
+                    success=False,
+                    error=str(error),
+                    duration_ms=step_result.duration_ms,
+                )
+                log_event(
+                    self._logger,
+                    PIPELINE_FAILURE,
+                    "pipeline.failed",
+                    step_count=len(steps),
+                    success=False,
+                    error=str(error),
+                    duration_ms=duration_ms,
+                    source=source,
+                )
+                return Result.failed(error, tuple(steps), duration_ms)
