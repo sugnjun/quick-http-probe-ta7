@@ -155,3 +155,23 @@ class PipelineExecutor:
                     source=source,
                 )
                 return Result.failed(error, tuple(steps), duration_ms)
+
+            step_result = StepResult(
+                index=step.index,
+                name=step.name,
+                step_type=step.step_type,
+                success=True,
+                value=current,
+                duration_ms=(time.perf_counter() - step_started) * 1000,
+            )
+            steps.append(step_result)
+            log_event(
+                self._logger,
+                STAGE_SUCCESS,
+                "step.succeeded",
+                stage=step.name,
+                stage_index=step.index,
+                stage_type=step.step_type,
+                success=True,
+                duration_ms=step_result.duration_ms,
+            )
