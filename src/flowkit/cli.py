@@ -62,6 +62,12 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         help="覆盖配置中的键排序设置",
     )
+    parser.add_argument(
+        "--log-level",
+        choices=("silent", "warning", "info", "debug"),
+        default="silent",
+        help="结构化日志级别，默认 silent（不输出日志）",
+    )
     return parser
 
 
