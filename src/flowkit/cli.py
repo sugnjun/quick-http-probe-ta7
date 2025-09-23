@@ -109,6 +109,13 @@ def main(argv: list[str] | None = None) -> int:
         text = read_json_text(input_path)
         source_name = "<stdin>" if str(input_path) == "-" else str(input_path)
         payload = parse_json_text(text, source_name)
+        if logger is not None:
+            log_event(
+                logger,
+                logging.INFO,
+                "cli.input_loaded",
+                source=source_name,
+            )
         result = run_noop_pipeline(payload, config)
         write_json_text(args.output, render_json(result, output))
     except FlowkitError as exc:
