@@ -82,6 +82,13 @@ LOG_LEVELS = {
 def main(argv: list[str] | None = None) -> int:
     """运行 CLI，成功返回 0，用户错误返回 2。"""
     args = build_parser().parse_args(argv)
+    level = LOG_LEVELS[args.log_level]
+    if level is not None:
+        configure_logging(level)
+        logger = get_logger()
+    else:
+        logger = None
+
     try:
         if args.input is not None and args.input_option is not None:
             raise ConfigError("INPUT 与 --input 不能同时使用")
