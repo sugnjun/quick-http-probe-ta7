@@ -117,7 +117,8 @@ def main(argv: list[str] | None = None) -> int:
                 source=source_name,
             )
         result = run_noop_pipeline(payload, config)
-        write_json_text(args.output, render_json(result, output))
+        final_value = result.raise_for_error()
+        write_json_text(args.output, render_json(final_value, output))
     except FlowkitError as exc:
         print(f"flowkit: {exc}", file=sys.stderr)
         return 2
