@@ -1,4 +1,4 @@
-"""no-op 管线测试。"""
+"""管线执行管线测试：加载、校验、注册、执行与结果传播。"""
 
 from __future__ import annotations
 
