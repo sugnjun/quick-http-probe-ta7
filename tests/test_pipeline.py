@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import io
+import json
+import logging
 import unittest
 from dataclasses import replace
 from pathlib import Path
