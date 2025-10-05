@@ -35,6 +35,12 @@ def make_config(*stages: StageConfig) -> PipelineConfig:
     )
 
 
+def make_logger() -> tuple[logging.Logger, io.StringIO]:
+    stream = io.StringIO()
+    logger = configure_logging(logging.INFO, stream=stream)
+    return logger, stream
+
+
 class PipelineTests(unittest.TestCase):
     def test_preserves_object_identity(self) -> None:
         payload = {"b": [1, 2], "a": None}
