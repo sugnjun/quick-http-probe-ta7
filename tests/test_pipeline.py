@@ -59,7 +59,11 @@ class PipelineTests(unittest.TestCase):
         self.assertGreaterEqual(result.steps[0].duration_ms, 0)
 
     def test_empty_pipeline_is_noop(self) -> None:
-        self.assertEqual(run_noop_pipeline("text", make_config()), "text")
+        result = run_noop_pipeline("text", make_config())
+
+        self.assertTrue(result.success)
+        self.assertEqual(result.raise_for_error(), "text")
+        self.assertEqual(result.steps, ())
 
     def test_unsupported_stage_is_rejected_at_runtime(self) -> None:
         stage = replace(StageConfig(name="bad", type="noop"), type="transform")
