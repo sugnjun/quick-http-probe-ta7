@@ -48,8 +48,15 @@ class PipelineTests(unittest.TestCase):
 
         result = run_noop_pipeline(payload, config)
 
-        self.assertIs(result, payload)
-        self.assertEqual(result, {"b": [1, 2], "a": None})
+        self.assertIsInstance(result, Result)
+        self.assertTrue(result.success)
+        self.assertIs(result.raise_for_error(), payload)
+        self.assertIsNone(result.error)
+        self.assertEqual(result.value, {"b": [1, 2], "a": None})
+        self.assertEqual(len(result.steps), 1)
+        self.assertEqual(result.steps[0].name, "noop")
+        self.assertEqual(result.failed_step, None)
+        self.assertGreaterEqual(result.steps[0].duration_ms, 0)
 
     def test_empty_pipeline_is_noop(self) -> None:
         self.assertEqual(run_noop_pipeline("text", make_config()), "text")
