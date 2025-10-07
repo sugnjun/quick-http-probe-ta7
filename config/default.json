@@ -3,7 +3,9 @@
   "pipeline": [
     {
       "name": "noop",
-      "type": "noop"
+      "type": "noop",
+      "params": {},
+      "depends_on": []
     }
   ],
   "output": {
