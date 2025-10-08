@@ -11,6 +11,7 @@ from typing import Any
 from .errors import ConfigError
 from .models import (
     MAX_OUTPUT_INDENT,
+    SUPPORTED_STAGE_TYPES,
     OutputConfig,
     PipelineConfig,
     StageConfig,
@@ -25,6 +26,7 @@ __all__ = [
     "CONFIG_VERSION",
     "DEFAULT_CONFIG_FILENAME",
     "MAX_OUTPUT_INDENT",
+    "SUPPORTED_STAGE_TYPES",
     "OutputConfig",
     "PipelineConfig",
     "StageConfig",
@@ -97,25 +99,10 @@ def _parse_config(raw: Any, source: Path) -> PipelineConfig:
     if not isinstance(raw_pipeline, list):
         raise ConfigError(f"{source}: pipeline 必须是数组")
 
-    stages: list[StageConfig] = []
-    for index, raw_stage in enumerate(raw_pipeline):
-        label = f"pipeline[{index}]"
-        if not isinstance(raw_stage, dict):
-            raise ConfigError(f"{source}: {label} 必须是对象")
-        _reject_unknown_keys(raw_stage, {"name", "type"}, label, source)
-
-        name = raw_stage.get("name")
-        if not isinstance(name, str) or not name.strip() or name != name.strip():
-            raise ConfigError(f"{source}: {label}.name 必须是非空且无首尾空白的字符串")
-        if any(character.isspace() for character in name):
-            raise ConfigError(f"{source}: {label}.name 不能包含空白字符")
-
-        stage_type = raw_stage.get("type")
-        if stage_type != "noop":
-            raise ConfigError(
-                f"{source}: {label}.type 仅支持 'noop'，实际为 {stage_type!r}"
-            )
-        stages.append(StageConfig(name=name, type=stage_type))
+    stages = tuple(
+        _parse_stage(raw_stage, f"pipeline[{index}]", source)
+        for index, raw_stage in enumerate(raw_pipeline)
+    )
 
     names = [stage.name for stage in stages]
     if len(names) != len(set(names)):
