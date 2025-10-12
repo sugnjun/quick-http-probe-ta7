@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "pipeline": [
+    {
+      "name": "enabled_only",
+      "type": "filter",
+      "params": {
+        "field": "enabled",
+        "equals": true
+      }
+    },
+    {
+      "name": "flatten_user",
+      "type": "map",
+      "params": {
+        "field": "user.name",
+        "to": "username",
+        "drop": true
+      },
+      "depends_on": ["enabled_only"]
+    },
+    {
+      "name": "rename_id",
+      "type": "rename",
+      "params": {
+        "mapping": {
+          "id": "user_id"
+        }
+      },
+      "depends_on": ["flatten_user"]
+    }
+  ],
+  "output": {
+    "indent": 2,
+    "sort_keys": false
+  }
+}

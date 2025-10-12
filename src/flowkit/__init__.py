@@ -3,6 +3,12 @@
 from .config import PipelineConfig, StageConfig, load_config, load_default_config
 from .errors import ConfigError, FlowkitError, InputError, OutputError, PipelineError
 from .logging import StructuredFormatter, configure_logging, get_logger
+from .operations import (
+    OperationDefinition,
+    OperationHandler,
+    OperationRegistry,
+    create_operation_registry,
+)
 from .pipeline import (
     NoOpPipeline,
     PipelineExecutor,
@@ -12,6 +18,7 @@ from .pipeline import (
     create_default_registry,
     execute_pipeline,
     load_pipeline,
+    register_builtin_operations,
     run_noop_pipeline,
 )
 from .result import Result, StepResult
