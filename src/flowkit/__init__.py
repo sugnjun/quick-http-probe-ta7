@@ -20,6 +20,7 @@ from .pipeline import (
     load_pipeline,
     register_builtin_operations,
     run_noop_pipeline,
+    topological_order,
 )
 from .result import Result, StepResult
 
@@ -30,6 +31,9 @@ __all__ = [
     "FlowkitError",
     "InputError",
     "NoOpPipeline",
+    "OperationDefinition",
+    "OperationHandler",
+    "OperationRegistry",
     "OutputError",
     "PipelineConfig",
     "PipelineExecutor",
