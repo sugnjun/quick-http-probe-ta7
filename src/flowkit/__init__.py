@@ -47,10 +47,12 @@ __all__ = [
     "StructuredFormatter",
     "configure_logging",
     "create_default_registry",
+    "create_operation_registry",
     "execute_pipeline",
     "get_logger",
     "load_config",
     "load_default_config",
     "load_pipeline",
+    "register_builtin_operations",
     "run_noop_pipeline",
 ]
