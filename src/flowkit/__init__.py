@@ -55,4 +55,5 @@ __all__ = [
     "load_pipeline",
     "register_builtin_operations",
     "run_noop_pipeline",
+    "topological_order",
 ]
