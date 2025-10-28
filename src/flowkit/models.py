@@ -14,10 +14,19 @@ from .errors import ConfigError
 
 MAX_OUTPUT_INDENT = 8
 
+# 管线阶段可用的类型；操作注册表在运行时进一步校验处理器是否存在。
+SUPPORTED_STAGE_TYPES: frozenset[str] = frozenset(
+    {"noop", "filter", "map", "rename"}
+)
+
 
 @dataclass(frozen=True, slots=True)
 class StageConfig:
-    """单个管线段的配置。"""
+    """单个管线段的配置。
+
+    ``params`` 为操作参数，``depends_on`` 为前置阶段名称；两者共同决定
+    阶段的执行方式，但不会影响配置对象的不可变语义。
+    """
 
     name: str
     type: str
