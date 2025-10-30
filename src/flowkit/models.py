@@ -30,6 +30,8 @@ class StageConfig:
 
     name: str
     type: str
+    params: Mapping[str, Any] = field(default_factory=dict)
+    depends_on: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
