@@ -15,7 +15,9 @@ from .registry import (
     StepRegistry,
     create_default_registry,
     noop_handler,
+    register_builtin_operations,
 )
+from .topological import topological_order
 from .validator import SUPPORTED_STAGE_TYPES, validate_pipeline_config, validate_stage
 
 __all__ = [
