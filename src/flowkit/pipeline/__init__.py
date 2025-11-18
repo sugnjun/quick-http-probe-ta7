@@ -33,6 +33,8 @@ __all__ = [
     "execute_pipeline",
     "load_pipeline",
     "noop_handler",
+    "register_builtin_operations",
+    "topological_order",
     "validate_pipeline_config",
     "validate_stage",
 ]
