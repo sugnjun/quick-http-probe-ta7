@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import time
+from types import MappingProxyType
 from typing import Any
 
 from ..errors import FlowkitError, PipelineError
@@ -22,7 +23,7 @@ PIPELINE_FAILURE = logging.ERROR
 
 
 class PipelineExecutor:
-    """顺序执行管线步骤，记录结构化日志并返回 Result。"""
+    """按拓扑顺序执行管线步骤，记录结构化日志并返回 Result。"""
 
     def __init__(
         self,
