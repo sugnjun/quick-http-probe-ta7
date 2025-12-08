@@ -35,7 +35,7 @@ class PipelineExecutor:
         self._logger = logger if logger is not None else get_logger()
 
     def run(self, payload: Any, config: PipelineConfig) -> Result:
-        """按配置顺序执行步骤；任一步骤失败立即停止并携带已完成步骤结果。"""
+        """按依赖顺序执行步骤；任一步骤失败立即停止并携带已完成步骤结果。"""
         started = time.perf_counter()
         steps: list[StepResult] = []
         try:
@@ -63,6 +63,7 @@ class PipelineExecutor:
         )
 
         current = payload
+        outputs: dict[str, Any] = {}
         for step in loaded:
             context = StepContext(
                 index=step.index,
