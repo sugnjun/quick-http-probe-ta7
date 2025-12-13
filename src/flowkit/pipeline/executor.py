@@ -70,6 +70,8 @@ class PipelineExecutor:
                 name=step.name,
                 step_type=step.step_type,
                 logger=self._logger,
+                params=step.params,
+                outputs=MappingProxyType(dict(outputs)),
             )
             log_event(
                 self._logger,
@@ -158,6 +160,7 @@ class PipelineExecutor:
                 )
                 return Result.failed(error, tuple(steps), duration_ms)
 
+            outputs[step.name] = current
             step_result = StepResult(
                 index=step.index,
                 name=step.name,
