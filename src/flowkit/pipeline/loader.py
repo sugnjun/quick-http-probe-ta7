@@ -1,7 +1,8 @@
-"""管线加载：将配置解析为按顺序执行的具体步骤。"""
+"""管线加载：将配置解析为按依赖顺序执行的具体步骤。"""
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from ..errors import PipelineError
