@@ -4,10 +4,12 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from typing import Any
 
 from ..errors import PipelineError
 from ..models import PipelineConfig
 from .registry import StepDefinition, StepRegistry, create_default_registry
+from .topological import topological_order
 from .validator import validate_pipeline_config
 
 
