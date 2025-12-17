@@ -21,6 +21,7 @@ class LoadedStep:
     name: str
     step_type: str
     definition: StepDefinition
+    params: Mapping[str, Any] = None  # type: ignore[assignment]
 
 
 class PipelineLoader:
@@ -34,7 +35,7 @@ class PipelineLoader:
         return self._registry
 
     def load(self, config: PipelineConfig) -> tuple[LoadedStep, ...]:
-        """校验配置并按声明顺序解析每个阶段的处理函数。"""
+        """校验配置，按依赖拓扑顺序解析每个阶段的处理函数。"""
         validate_pipeline_config(config, self._registry)
         steps: list[LoadedStep] = []
         for index, stage in enumerate(config.stages):
