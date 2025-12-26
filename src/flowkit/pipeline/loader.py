@@ -54,6 +54,7 @@ class PipelineLoader:
                     name=stage.name,
                     step_type=stage.type,
                     definition=definition,
+                    params=stage.params,
                 )
             )
         return tuple(steps)
