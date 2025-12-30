@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from typing import Any, Callable
 
 from ..errors import PipelineError
+from ..operations import create_operation_registry
 
 StepHandler = Callable[[Any, "StepContext"], Any]
 
@@ -19,6 +20,8 @@ class StepContext:
     name: str
     step_type: str
     logger: Any
+    params: Mapping[str, Any] = field(default_factory=dict)
+    outputs: Mapping[str, Any] = field(default_factory=dict)
 
 
 class StepDefinition:
