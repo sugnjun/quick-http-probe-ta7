@@ -103,8 +103,25 @@ def noop_handler(payload: Any, context: StepContext) -> Any:
     return payload
 
 
+def register_builtin_operations(registry: StepRegistry) -> StepRegistry:
+    """把内置 JSON 操作适配为管线步骤并注册。"""
+    for name, definition in create_operation_registry().items():
+
+        def adapted(
+            payload: Any,
+            context: StepContext | None,
+            *,
+            _definition: Any = definition,
+        ) -> Any:
+            params = getattr(context, "params", {}) or {}
+            return _definition(payload, params, context)
+
+        registry.register(name, adapted, overwrite=True)
+    return registry
+
+
 def create_default_registry() -> StepRegistry:
-    """创建包含内置 noop 步骤的注册中心。"""
+    """创建包含 noop 与内置 JSON 操作的注册中心。"""
     registry = StepRegistry()
     registry.register("noop", noop_handler)
     return registry
