@@ -124,4 +124,4 @@ def create_default_registry() -> StepRegistry:
     """创建包含 noop 与内置 JSON 操作的注册中心。"""
     registry = StepRegistry()
     registry.register("noop", noop_handler)
-    return registry
+    return register_builtin_operations(registry)
