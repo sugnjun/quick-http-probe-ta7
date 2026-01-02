@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from ..config import CONFIG_VERSION
 from ..errors import PipelineError
-from ..models import PipelineConfig, StageConfig
+from ..models import SUPPORTED_STAGE_TYPES, PipelineConfig, StageConfig
 from .registry import StepRegistry
 
-SUPPORTED_STAGE_TYPES: frozenset[str] = frozenset({"noop"})
+# 保留兼容导出，实际类型清单以 models 模块为准。
+SUPPORTED_STAGE_TYPES: frozenset[str] = SUPPORTED_STAGE_TYPES
 
 
 def validate_stage(stage: StageConfig, registry: StepRegistry | None = None) -> None:
