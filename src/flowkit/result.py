@@ -9,6 +9,11 @@ from typing import Any
 from .errors import FlowkitError
 
 
+def _round_duration(value: float) -> float:
+    """按四舍五入（HALF_UP）保留三位小数，避免 Python 的银行家舍入偏差。"""
+    return float(Decimal(str(value)).quantize(Decimal("0.001"), rounding=ROUND_HALF_UP))
+
+
 @dataclass(frozen=True, slots=True)
 class StepResult:
     """单个管线步骤的执行结果。"""
@@ -46,7 +51,7 @@ class StepResult:
             "name": self.name,
             "type": self.step_type,
             "success": self.success,
-            "duration_ms": round(self.duration_ms, 3),
+            "duration_ms": _round_duration(self.duration_ms),
             "error": str(self.error) if self.error is not None else None,
         }
 
