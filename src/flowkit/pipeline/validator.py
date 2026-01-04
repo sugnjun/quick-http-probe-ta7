@@ -21,6 +21,8 @@ def validate_stage(stage: StageConfig, registry: StepRegistry | None = None) -> 
         raise PipelineError(f"阶段名称 {stage.name!r} 不能包含空白字符")
     if not isinstance(stage.type, str) or not stage.type:
         raise PipelineError(f"阶段 {stage.name!r} 的类型必须是非空字符串")
+    if not isinstance(stage.params, dict) and not hasattr(stage.params, "get"):
+        raise PipelineError(f"阶段 {stage.name!r} 的参数必须是对象")
     if registry is not None:
         if not registry.supports(stage.type):
             raise PipelineError(
