@@ -126,7 +126,7 @@ class Result:
         return {
             "success": self.success,
             "step_count": len(self.steps),
-            "duration_ms": round(self.duration_ms, 3),
+            "duration_ms": _round_duration(self.duration_ms),
             "error": str(self.error) if self.error is not None else None,
             "steps": [step.to_dict() for step in self.steps],
         }
