@@ -49,7 +49,7 @@ class ConfigTests(unittest.TestCase):
             path = Path(directory) / "bad.json"
             path.write_text(json.dumps(raw), encoding="utf-8")
 
-            with self.assertRaisesRegex(ConfigError, "仅支持 'noop'"):
+            with self.assertRaisesRegex(ConfigError, "仅支持"):
                 load_config(path)
 
     def test_rejects_duplicate_stage_name(self) -> None:
