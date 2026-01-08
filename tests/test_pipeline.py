@@ -83,7 +83,7 @@ class PipelineTests(unittest.TestCase):
     def test_result_invariants(self) -> None:
         error = PipelineError("boom")
         with self.assertRaises(ValueError):
-            Result.ok(1, error=error)
+            Result(success=True, value=1, error=error)
         with self.assertRaises(ValueError):
             Result.failed(error, value=1)
         with self.assertRaises(ValueError):
