@@ -85,7 +85,7 @@ class PipelineTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             Result(success=True, value=1, error=error)
         with self.assertRaises(ValueError):
-            Result.failed(error, value=1)
+            Result(success=False, error=None)
         with self.assertRaises(ValueError):
             Result.ok(1, duration_ms=-1)
         with self.assertRaises(ValueError):
@@ -107,7 +107,7 @@ class PipelineTests(unittest.TestCase):
 
 
 class RegistryTests(unittest.TestCase):
-    def test_default_registry_supports_noop_only(self) -> None:
+    def test_default_registry_supports_builtin_operations(self) -> None:
         registry = create_default_registry()
         self.assertEqual(registry.types(), ("noop",))
         self.assertTrue(registry.supports("noop"))
