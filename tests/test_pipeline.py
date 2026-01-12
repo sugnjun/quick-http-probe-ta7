@@ -109,10 +109,10 @@ class PipelineTests(unittest.TestCase):
 class RegistryTests(unittest.TestCase):
     def test_default_registry_supports_builtin_operations(self) -> None:
         registry = create_default_registry()
-        self.assertEqual(registry.types(), ("noop",))
+        self.assertEqual(registry.types(), ("noop", "filter", "map", "rename"))
         self.assertTrue(registry.supports("noop"))
         self.assertIn("noop", registry)
-        self.assertEqual(len(registry), 1)
+        self.assertEqual(len(registry), 4)
         self.assertIs(registry.get("noop").handler("value", None), "value")
 
     def test_register_lookup_and_unregister(self) -> None:
