@@ -198,6 +198,7 @@ class ExecutorTests(unittest.TestCase):
             raise ConfigError("invalid payload")
 
         registry = StepRegistry()
+        registry.register("noop", lambda value, ctx: value)
         registry.register("fail", failing)
         registry.register("never", lambda value, ctx: called.append(ctx.name) or value)
         config = make_config(
@@ -221,6 +222,7 @@ class ExecutorTests(unittest.TestCase):
 
     def test_unexpected_exception_is_wrapped(self) -> None:
         registry = StepRegistry()
+        registry.register("noop", lambda value, ctx: value)
         registry.register("boom", lambda value, ctx: 1 / 0)
         config = make_config(StageConfig(name="boom", type="boom"))
 
