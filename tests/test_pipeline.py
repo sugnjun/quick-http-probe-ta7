@@ -278,6 +278,7 @@ class ExecutorTests(unittest.TestCase):
     def test_structured_logs_record_failure(self) -> None:
         logger, stream = make_logger()
         registry = StepRegistry()
+        registry.register("noop", lambda value, ctx: value)
         registry.register("fail", lambda value, ctx: (_ for _ in ()).throw(PipelineError("bad step")))
         config = make_config(StageConfig(name="fail", type="fail"))
 
