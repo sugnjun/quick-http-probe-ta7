@@ -25,10 +25,9 @@ from .validation import (
     reject_unknown_keys as _reject_unknown_keys,
 )
 
-CONFIG_VERSION = 1
 DEFAULT_CONFIG_FILENAME = "default.json"
 
-# 为兼容已有导入路径，统一从 models 重新导出。
+# 为兼容已有导入路径，统一从 models 与 validation 重新导出。
 __all__ = [
     "CONFIG_VERSION",
     "DEFAULT_CONFIG_FILENAME",
