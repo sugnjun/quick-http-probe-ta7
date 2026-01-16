@@ -1,4 +1,4 @@
-"""配置加载与校验。"""
+"""配置加载与兼容导出。"""
 
 from __future__ import annotations
 
