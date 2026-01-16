@@ -9,12 +9,20 @@ from typing import Any
 
 from .errors import ConfigError, ErrorCode, FlowkitError
 from .models import (
+    CONFIG_VERSION,
     MAX_OUTPUT_INDENT,
     SUPPORTED_STAGE_TYPES,
     OutputConfig,
     PipelineConfig,
     StageConfig,
     validate_indent,
+)
+from .validation import (
+    parse_config as _parse_config_impl,
+    parse_depends_on as _parse_depends_on,
+    parse_params as _parse_params,
+    parse_stage as _parse_stage,
+    reject_unknown_keys as _reject_unknown_keys,
 )
 
 CONFIG_VERSION = 1
