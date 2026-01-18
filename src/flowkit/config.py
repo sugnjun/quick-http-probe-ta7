@@ -56,9 +56,19 @@ def load_config(path: str | Path) -> PipelineConfig:
     try:
         text = candidate.read_text(encoding="utf-8")
     except UnicodeDecodeError as exc:
-        raise ConfigError(f"配置文件不是有效的 UTF-8 文本: {candidate}") from exc
+        raise ConfigError(
+            f"配置文件不是有效的 UTF-8 文本: {candidate}",
+            code=ErrorCode.CONFIG_MALFORMED,
+        ) from exc
     except OSError as exc:
         raise ConfigError(f"无法读取配置文件 {candidate}: {exc}") from exc
+
+    if not text.strip():
+        raise ConfigError(
+            f"{candidate}: 配置文件为空",
+            code=ErrorCode.CONFIG_EMPTY,
+            hint="请提供包含 version、pipeline 和 output 的 JSON 对象。",
+        )
 
     try:
         raw: Any = json.loads(text)
