@@ -46,9 +46,12 @@ def load_config(path: str | Path) -> PipelineConfig:
     """读取并校验指定配置文件。"""
     candidate = Path(path).expanduser()
     if not candidate.exists():
-        raise ConfigError(f"配置文件不存在: {candidate}")
+        raise ConfigError(f"配置文件不存在: {candidate}", code=ErrorCode.CONFIG)
     if not candidate.is_file():
-        raise ConfigError(f"配置路径不是文件: {candidate}")
+        raise ConfigError(
+            f"配置路径不是文件: {candidate}",
+            code=ErrorCode.TYPE_MISMATCH,
+        )
 
     try:
         text = candidate.read_text(encoding="utf-8")
