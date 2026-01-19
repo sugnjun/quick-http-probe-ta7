@@ -74,10 +74,14 @@ def load_config(path: str | Path) -> PipelineConfig:
         raw: Any = json.loads(text)
     except json.JSONDecodeError as exc:
         raise ConfigError(
-            f"{candidate}: JSON 解析失败（第 {exc.lineno} 行第 {exc.colno} 列: {exc.msg}）"
+            f"{candidate}: JSON 解析失败（第 {exc.lineno} 行第 {exc.colno} 列: {exc.msg}）",
+            code=ErrorCode.CONFIG_MALFORMED,
         ) from exc
 
-    return _parse_config(raw, candidate)
+    try:
+        return _parse_config_impl(raw, candidate)
+    except FlowkitError as exc:
+        raise ConfigError(exc.message, code=exc.code, hint=exc.hint) from exc
 
 
 def load_default_config() -> PipelineConfig:
