@@ -110,81 +110,12 @@ def load_default_config() -> PipelineConfig:
     )
 
 
-    stage_type = raw_stage.get("type")
-    if not isinstance(stage_type, str) or stage_type not in SUPPORTED_STAGE_TYPES:
-        supported = ", ".join(repr(item) for item in sorted(SUPPORTED_STAGE_TYPES))
-        raise ConfigError(
-            f"{source}: {label}.type 仅支持 {supported}，实际为 {stage_type!r}"
-        )
-
-    return StageConfig(
-        name=name,
-        type=stage_type,
-        params=_parse_params(raw_stage.get("params", {}), f"{label}.params", source),
-        depends_on=_parse_depends_on(
-            raw_stage.get("depends_on", []), name, f"{label}.depends_on", source
-        ),
-    )
+def _parse_config(raw: Any, source: Path) -> PipelineConfig:
+    """兼容旧调用：把已解析的 JSON 值归一化为 PipelineConfig。"""
+    return _parse_config_impl(raw, source)
 
 
-def _parse_params(value: Any, label: str, source: Path) -> Mapping[str, Any]:
-    """校验操作参数对象，并冻结为只读映射。"""
-    if value is None:
-        value = {}
-    if not isinstance(value, dict):
-        raise ConfigError(f"{source}: {label} 必须是对象")
-    non_string = sorted(key for key in value if not isinstance(key, str))
-    if non_string:
-        raise ConfigError(
-            f"{source}: {label} 包含非字符串参数名: "
-            + ", ".join(repr(key) for key in non_string)
-        )
-    return MappingProxyType(dict(value))
-
-
-def _parse_depends_on(
-    value: Any,
-    stage_name: str,
-    label: str,
-    source: Path,
-) -> tuple[str, ...]:
-    """校验依赖名称列表，拒绝自依赖与重复依赖。"""
-    if value is None:
-        value = []
-    if isinstance(value, (str, bytes)) or not isinstance(value, list):
-        raise ConfigError(f"{source}: {label} 必须是阶段名称数组")
-
-    dependencies: list[str] = []
-    for dependency in value:
-        if (
-            not isinstance(dependency, str)
-            or not dependency.strip()
-            or dependency != dependency.strip()
-        ):
-            raise ConfigError(f"{source}: {label} 必须是非空且无首尾空白的字符串")
-        if any(character.isspace() for character in dependency):
-            raise ConfigError(f"{source}: {label} 不能包含空白字符")
-        if dependency == stage_name:
-            raise ConfigError(f"{source}: {label} 不能依赖阶段自身 {stage_name!r}")
-        if dependency in dependencies:
-            raise ConfigError(f"{source}: {label} 存在重复依赖 {dependency!r}")
-        dependencies.append(dependency)
-    return tuple(dependencies)
-
-
-def _reject_unknown_keys(
-    mapping: dict[str, Any],
-    allowed: set[str],
-    label: str,
-    source: Path,
-) -> None:
-    """拒绝未知字段；对非字符串 JSON 键也给出明确诊断。"""
-    non_string = sorted(key for key in mapping if not isinstance(key, str))
-    if non_string:
-        raise ConfigError(
-            f"{source}: {label} 包含非字符串字段名: "
-            + ", ".join(repr(key) for key in non_string)
-        )
-    unknown = sorted(set(mapping) - allowed)
-    if unknown:
-        raise ConfigError(f"{source}: {label} 包含未知字段: {', '.join(unknown)}")
+_parse_stage = _parse_stage
+_parse_params = _parse_params
+_parse_depends_on = _parse_depends_on
+_reject_unknown_keys = _reject_unknown_keys
