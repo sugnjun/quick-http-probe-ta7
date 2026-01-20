@@ -103,73 +103,12 @@ def load_default_config() -> PipelineConfig:
             return load_config(candidate)
 
     searched = "\n  - ".join(str(candidate) for candidate in seen)
-    raise ConfigError(f"找不到默认配置文件，已查找:\n  - {searched}")
-
-
-def _parse_config(raw: Any, source: Path) -> PipelineConfig:
-    """把已解析的 JSON 值归一化为 PipelineConfig。"""
-    if not isinstance(raw, dict):
-        raise ConfigError(f"{source}: 配置根节点必须是 JSON 对象")
-    _reject_unknown_keys(raw, {"version", "pipeline", "output"}, "配置根节点", source)
-
-    version = raw.get("version")
-    if version != CONFIG_VERSION or isinstance(version, bool):
-        raise ConfigError(
-            f"{source}: version 必须是 {CONFIG_VERSION}，实际为 {version!r}"
-        )
-
-    raw_pipeline = raw.get("pipeline")
-    if not isinstance(raw_pipeline, list):
-        raise ConfigError(f"{source}: pipeline 必须是数组")
-
-    stages = tuple(
-        _parse_stage(raw_stage, f"pipeline[{index}]", source)
-        for index, raw_stage in enumerate(raw_pipeline)
+    raise ConfigError(
+        f"找不到默认配置文件，已查找:\n  - {searched}",
+        code=ErrorCode.CONFIG,
+        hint="可通过 -c/--config 显式指定配置文件。",
     )
 
-    names = [stage.name for stage in stages]
-    if len(names) != len(set(names)):
-        raise ConfigError(f"{source}: pipeline 阶段名称不能重复")
-
-    known_names = {stage.name for stage in stages}
-    for stage in stages:
-        for dependency in stage.depends_on:
-            if dependency not in known_names:
-                raise ConfigError(
-                    f"{source}: 阶段 {stage.name!r} 依赖的阶段 {dependency!r} 不存在"
-                )
-
-    raw_output = raw.get("output", {})
-    if not isinstance(raw_output, dict):
-        raise ConfigError(f"{source}: output 必须是对象")
-    _reject_unknown_keys(raw_output, {"indent", "sort_keys"}, "output", source)
-
-    indent = validate_indent(raw_output.get("indent"), f"{source}: output.indent")
-    sort_keys = raw_output.get("sort_keys", False)
-    if not isinstance(sort_keys, bool):
-        raise ConfigError(f"{source}: output.sort_keys 必须是布尔值")
-
-    return PipelineConfig(
-        version=CONFIG_VERSION,
-        stages=stages,
-        output=OutputConfig(indent=indent, sort_keys=sort_keys),
-        source=source,
-    )
-
-
-def _parse_stage(raw_stage: Any, label: str, source: Path) -> StageConfig:
-    """校验并归一化单个阶段配置。"""
-    if not isinstance(raw_stage, dict):
-        raise ConfigError(f"{source}: {label} 必须是对象")
-    _reject_unknown_keys(
-        raw_stage, {"name", "type", "params", "depends_on"}, label, source
-    )
-
-    name = raw_stage.get("name")
-    if not isinstance(name, str) or not name.strip() or name != name.strip():
-        raise ConfigError(f"{source}: {label}.name 必须是非空且无首尾空白的字符串")
-    if any(character.isspace() for character in name):
-        raise ConfigError(f"{source}: {label}.name 不能包含空白字符")
 
     stage_type = raw_stage.get("type")
     if not isinstance(stage_type, str) or stage_type not in SUPPORTED_STAGE_TYPES:
