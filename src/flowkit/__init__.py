@@ -1,7 +1,22 @@
 """FlowKit: 零运行时依赖的 JSON 管线工具。"""
 
-from .config import PipelineConfig, StageConfig, load_config, load_default_config
-from .errors import ConfigError, FlowkitError, InputError, OutputError, PipelineError
+from .config import (
+    OutputConfig,
+    PipelineConfig,
+    StageConfig,
+    load_config,
+    load_default_config,
+)
+from .errors import (
+    ConfigError,
+    ErrorCode,
+    FlowkitError,
+    InputError,
+    InternalError,
+    OutputError,
+    PipelineError,
+    UsageError,
+)
 from .logging import StructuredFormatter, configure_logging, get_logger
 from .operations import (
     OperationDefinition,
@@ -23,6 +38,7 @@ from .pipeline import (
     topological_order,
 )
 from .result import Result, StepResult
+from .validation import parse_config, validate_pipeline_config
 
 __version__ = "0.1.0"
 
