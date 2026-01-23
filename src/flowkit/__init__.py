@@ -44,8 +44,10 @@ __version__ = "0.1.0"
 
 __all__ = [
     "ConfigError",
+    "ErrorCode",
     "FlowkitError",
     "InputError",
+    "InternalError",
     "NoOpPipeline",
     "OperationDefinition",
     "OperationHandler",
