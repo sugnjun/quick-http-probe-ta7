@@ -73,7 +73,9 @@ __all__ = [
     "load_config",
     "load_default_config",
     "load_pipeline",
+    "parse_config",
     "register_builtin_operations",
     "run_noop_pipeline",
     "topological_order",
+    "validate_pipeline_config",
 ]
