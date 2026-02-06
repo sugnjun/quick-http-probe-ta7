@@ -71,9 +71,15 @@ class UsageError(FlowkitError):
 class ConfigError(FlowkitError):
     """配置文件缺失、格式错误或内容非法。"""
 
+    code = ErrorCode.CONFIG
+    exit_code = EXIT_USER_ERROR
+
 
 class InputError(FlowkitError):
     """输入无法读取或不是合法 JSON。"""
+
+    code = ErrorCode.INPUT
+    exit_code = EXIT_USER_ERROR
 
 
 class OutputError(FlowkitError):
