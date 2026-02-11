@@ -85,6 +85,41 @@ class InputError(FlowkitError):
 class OutputError(FlowkitError):
     """结果无法序列化或写入。"""
 
+    code = ErrorCode.OUTPUT
+    exit_code = EXIT_USER_ERROR
+
 
 class PipelineError(FlowkitError):
-    """管线执行失败。"""
+    """管线校验或执行失败。"""
+
+    code = ErrorCode.PIPELINE
+    exit_code = EXIT_PIPELINE_ERROR
+
+
+class InternalError(FlowkitError):
+    """CLI 捕获到的未预期内部错误。"""
+
+    code = ErrorCode.INTERNAL
+    exit_code = EXIT_INTERNAL_ERROR
+
+
+def format_error(error: FlowkitError) -> str:
+    """统一格式化 CLI 错误输出。"""
+    return error.format_cli()
+
+
+__all__ = [
+    "EXIT_INTERNAL_ERROR",
+    "EXIT_OK",
+    "EXIT_PIPELINE_ERROR",
+    "EXIT_USER_ERROR",
+    "ConfigError",
+    "ErrorCode",
+    "FlowkitError",
+    "InputError",
+    "InternalError",
+    "OutputError",
+    "PipelineError",
+    "UsageError",
+    "format_error",
+]
