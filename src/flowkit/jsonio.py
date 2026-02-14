@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from .config import OutputConfig
-from .errors import InputError, OutputError
+from .errors import ErrorCode, InputError, OutputError
 
 
 def read_json_text(source: str | Path) -> str:
@@ -24,7 +24,10 @@ def read_json_text(source: str | Path) -> str:
     try:
         return path.read_text(encoding="utf-8")
     except UnicodeDecodeError as exc:
-        raise InputError(f"输入文件不是有效的 UTF-8 文本: {path}") from exc
+        raise InputError(
+            f"输入文件不是有效的 UTF-8 文本: {path}",
+            code=ErrorCode.INPUT_MALFORMED,
+        ) from exc
     except OSError as exc:
         raise InputError(f"无法读取输入文件 {path}: {exc}") from exc
 
