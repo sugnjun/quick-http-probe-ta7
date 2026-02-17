@@ -50,7 +50,10 @@ def parse_json_text(text: str, source: str) -> Any:
             hint="请检查逗号、引号与括号是否成对，且没有尾随逗号。",
         ) from exc
     except ValueError as exc:
-        raise InputError(f"{source}: JSON 包含非标准常量 {exc}") from exc
+        raise InputError(
+            f"{source}: JSON 包含非标准常量 {exc}",
+            code=ErrorCode.INPUT_MALFORMED,
+        ) from exc
 
 
 def render_json(payload: Any, output: OutputConfig) -> str:
@@ -64,7 +67,10 @@ def render_json(payload: Any, output: OutputConfig) -> str:
             allow_nan=False,
         )
     except (TypeError, ValueError) as exc:
-        raise OutputError(f"结果无法序列化为 JSON: {exc}") from exc
+        raise OutputError(
+            f"结果无法序列化为 JSON: {exc}",
+            code=ErrorCode.TYPE_MISMATCH,
+        ) from exc
     return rendered + "\n"
 
 
