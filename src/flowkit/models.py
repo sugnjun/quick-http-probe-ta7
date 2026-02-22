@@ -10,8 +10,9 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
-from .errors import ConfigError
+from .errors import ConfigError, ErrorCode
 
+CONFIG_VERSION = 1
 MAX_OUTPUT_INDENT = 8
 
 # 管线阶段可用的类型；操作注册表在运行时进一步校验处理器是否存在。
