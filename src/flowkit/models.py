@@ -46,7 +46,7 @@ class OutputConfig:
         """实例化时也校验字段，便于程序化构造安全使用。"""
         validate_indent(self.indent)
         if not isinstance(self.sort_keys, bool):
-            raise ConfigError("output.sort_keys 必须是布尔值")
+            raise ConfigError("output.sort_keys 必须是布尔值", code=ErrorCode.TYPE_MISMATCH)
 
     def overridden(
         self,
@@ -58,7 +58,10 @@ class OutputConfig:
         if indent is not None:
             validate_indent(indent, "命令行参数 --indent")
         if sort_keys is not None and not isinstance(sort_keys, bool):
-            raise ConfigError("命令行参数 --sort-keys 必须是布尔值")
+            raise ConfigError(
+                "命令行参数 --sort-keys 必须是布尔值",
+                code=ErrorCode.TYPE_MISMATCH,
+            )
         return replace(
             self,
             indent=self.indent if indent is None else indent,
