@@ -79,12 +79,20 @@ class PipelineConfig:
     source: Path
 
 
-def validate_indent(value: object, label: str = "indent") -> int | None:
+def validate_indent(
+    value: object,
+    label: str = "indent",
+    *,
+    code: str | None = None,
+) -> int | None:
     """校验 JSON 缩进值，防止异常大的缩进造成无效输出。"""
     if value is None:
         return None
     if isinstance(value, bool) or not isinstance(value, int):
-        raise ConfigError(f"{label} 必须是整数或 null")
+        raise ConfigError(
+            f"{label} 必须是整数或 null",
+            code=code or ErrorCode.TYPE_MISMATCH,
+        )
     if not 0 <= value <= MAX_OUTPUT_INDENT:
         raise ConfigError(f"{label} 必须在 0 到 {MAX_OUTPUT_INDENT} 之间")
     return value
