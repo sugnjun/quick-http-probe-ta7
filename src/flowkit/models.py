@@ -94,5 +94,8 @@ def validate_indent(
             code=code or ErrorCode.TYPE_MISMATCH,
         )
     if not 0 <= value <= MAX_OUTPUT_INDENT:
-        raise ConfigError(f"{label} 必须在 0 到 {MAX_OUTPUT_INDENT} 之间")
+        raise ConfigError(
+            f"{label} 必须在 0 到 {MAX_OUTPUT_INDENT} 之间",
+            code=code or ErrorCode.CONFIG_SCHEMA,
+        )
     return value
