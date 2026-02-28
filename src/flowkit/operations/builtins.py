@@ -172,7 +172,11 @@ def map_handler(payload: Any, params: Any, context: Any = None) -> list[Any]:
 
 def _rename_one(item: Mapping[str, Any], mapping: Mapping[str, str]) -> dict[str, Any]:
     copied = copy.deepcopy(dict(item))
-    moving = {old: copied[old] for old in mapping if old in copied}
+    moving = {
+        old: copied[old]
+        for old in mapping
+        if old in copied and old != mapping[old]
+    }
     for old in moving:
         del copied[old]
     for old, new in mapping.items():
