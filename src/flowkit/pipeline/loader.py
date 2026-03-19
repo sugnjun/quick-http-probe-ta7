@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from ..errors import PipelineError
+from ..errors import ErrorCode, PipelineError
 from ..models import PipelineConfig
 from .registry import StepDefinition, StepRegistry, create_default_registry
 from .topological import topological_order
@@ -20,7 +20,7 @@ class LoadedStep:
     name: str
     step_type: str
     definition: StepDefinition
-    params: Mapping[str, Any] = None  # type: ignore[assignment]
+    params: Any = None
 
 
 class PipelineLoader:
