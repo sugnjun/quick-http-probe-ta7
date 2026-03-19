@@ -37,10 +37,10 @@ class PipelineLoader:
         """校验配置，按依赖拓扑顺序解析每个阶段的处理函数。"""
         validate_pipeline_config(config, self._registry)
         ordered = topological_order(config.stages)
-        stages_by_name = {stage.name: stage for stage in config.stages}
+        declaration_index = {stage.name: index for index, stage in enumerate(config.stages)}
         steps: list[LoadedStep] = []
-        for index, stage in enumerate(ordered):
-            declaration_index = stages_by_name[stage.name] and config.stages.index(stage)
+        for stage in ordered:
+            index = declaration_index[stage.name]
             try:
                 definition = self._registry.get(stage.type)
             except PipelineError as exc:
