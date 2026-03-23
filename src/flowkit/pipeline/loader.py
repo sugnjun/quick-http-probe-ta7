@@ -45,11 +45,13 @@ class PipelineLoader:
                 definition = self._registry.get(stage.type)
             except PipelineError as exc:
                 raise PipelineError(
-                    f"阶段 {stage.name!r}（索引 {declaration_index}）加载失败: {exc}"
+                    f"阶段 {stage.name!r}（索引 {index}）加载失败: {exc.message}",
+                    code=ErrorCode.UNKNOWN_OPERATION,
+                    hint=exc.hint,
                 ) from exc
             steps.append(
                 LoadedStep(
-                    index=declaration_index,
+                    index=index,
                     name=stage.name,
                     step_type=stage.type,
                     definition=definition,
