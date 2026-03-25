@@ -9,8 +9,12 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
-from ..errors import PipelineError
+from ..errors import ErrorCode, PipelineError
 from ..models import StageConfig
+from ..validation import validate_dependencies
+
+if TYPE_CHECKING:  # pragma: no cover - 仅用于类型提示。
+    from .registry import StepRegistry
 
 
 def topological_order(stages: Sequence[StageConfig]) -> tuple[StageConfig, ...]:
