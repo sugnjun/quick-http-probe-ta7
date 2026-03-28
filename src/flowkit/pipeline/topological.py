@@ -28,19 +28,10 @@ def topological_order(stages: Sequence[StageConfig]) -> tuple[StageConfig, ...]:
     indegree: dict[str, int] = {}
     for stage in stages:
         for dependency in stage.depends_on:
-            if dependency not in by_name:
-                raise PipelineError(
-                    f"阶段 {stage.name!r} 依赖的阶段 {dependency!r} 不存在"
-                )
             dependents[dependency].append(stage.name)
         indegree[stage.name] = len(stage.depends_on)
 
-    ready = [
-        (index, name)
-        for name, (index, stage) in by_name.items()
-        if indegree[name] == 0
-    ]
-    heapq.heapify(ready)
+    import heapq
 
     ordered: list[StageConfig] = []
     while ready:
