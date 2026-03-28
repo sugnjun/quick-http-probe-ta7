@@ -33,6 +33,8 @@ def topological_order(stages: Sequence[StageConfig]) -> tuple[StageConfig, ...]:
 
     import heapq
 
+    ready = [(index, name) for name, (index, _) in by_name.items() if indegree[name] == 0]
+    heapq.heapify(ready)
     ordered: list[StageConfig] = []
     while ready:
         _, name = heapq.heappop(ready)
@@ -44,8 +46,10 @@ def topological_order(stages: Sequence[StageConfig]) -> tuple[StageConfig, ...]:
 
     if len(ordered) != len(stages):
         blocked = sorted(name for name, degree in indegree.items() if degree > 0)
-        raise PipelineError(f"管线阶段存在循环依赖: {', '.join(blocked)}")
-
+        raise PipelineError(
+            f"管线阶段存在循环依赖: {', '.join(blocked)}",
+            code=ErrorCode.CIRCULAR_DEPENDENCY,
+        )
     return tuple(ordered)
 
 
