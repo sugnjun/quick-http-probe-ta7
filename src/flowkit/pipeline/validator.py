@@ -1,15 +1,7 @@
-"""管线配置与阶段校验。"""
+"""管线配置校验的兼容入口。
 
-from __future__ import annotations
-
-from ..config import CONFIG_VERSION
-from ..errors import PipelineError
-from ..models import SUPPORTED_STAGE_TYPES, PipelineConfig, StageConfig
-from .registry import StepRegistry
-
-# 保留兼容导出，实际类型清单以 models 模块为准。
-SUPPORTED_STAGE_TYPES: frozenset[str] = SUPPORTED_STAGE_TYPES
-
+校验逻辑集中在 :mod:`flowkit.validation`，本模块保留原有导入路径。
+"""
 
 def validate_stage(stage: StageConfig, registry: StepRegistry | None = None) -> None:
     """校验单个阶段配置；registry 存在时同时检查步骤类型是否已注册。"""
