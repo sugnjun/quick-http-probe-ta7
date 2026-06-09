@@ -1,0 +1,12 @@
+[
+  {
+    "username": "Ada",
+    "enabled": true,
+    "user_id": 1
+  },
+  {
+    "username": "Grace",
+    "enabled": true,
+    "user_id": 3
+  }
+]
