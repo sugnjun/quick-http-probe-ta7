@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "enabled": true,
+    "user": {
+      "name": "Ada"
+    }
+  },
+  {
+    "id": 2,
+    "enabled": false,
+    "user": {
+      "name": "Bob"
+    }
+  },
+  {
+    "id": 3,
+    "enabled": true,
+    "user": {
+      "name": "Grace"
+    }
+  }
+]
