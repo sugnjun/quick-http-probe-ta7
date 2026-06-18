@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "pipeline": [
+    {
+      "name": "done_only",
+      "type": "filter",
+      "params": {
+        "field": "status",
+        "equals": "done"
+      }
+    },
+    {
+      "name": "active_done_only",
+      "type": "filter",
+      "params": {
+        "field": "enabled",
+        "equals": true
+      },
+      "depends_on": ["done_only"]
+    },
+    {
+      "name": "rename_id",
+      "type": "rename",
+      "params": {
+        "mapping": {
+          "id": "task_id"
+        }
+      },
+      "depends_on": ["active_done_only"]
+    }
+  ],
+  "output": {
+    "indent": 2,
+    "sort_keys": false
+  }
+}
