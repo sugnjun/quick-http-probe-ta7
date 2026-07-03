@@ -19,7 +19,7 @@ def build_parser() -> argparse.ArgumentParser:
     """构建 CLI 参数解析器。"""
     parser = argparse.ArgumentParser(
         prog="flowkit",
-        description="读取 JSON 输入并执行 no-op 管线，然后输出 JSON。",
+        description="读取 JSON 输入，按配置执行管线，再输出 JSON。",
     )
     parser.add_argument(
         "input",
