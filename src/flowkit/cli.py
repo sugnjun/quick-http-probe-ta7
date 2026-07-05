@@ -116,7 +116,7 @@ def main(argv: list[str] | None = None) -> int:
                 "cli.input_loaded",
                 source=source_name,
             )
-        result = run_noop_pipeline(payload, config)
+        result = execute_pipeline(payload, config, logger=logger)
         final_value = result.raise_for_error()
         write_json_text(args.output, render_json(final_value, output))
     except FlowkitError as exc:
