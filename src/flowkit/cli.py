@@ -120,6 +120,11 @@ def main(argv: list[str] | None = None) -> int:
         final_value = result.raise_for_error()
         write_json_text(args.output, render_json(final_value, output))
     except FlowkitError as exc:
-        print(f"flowkit: {exc}", file=sys.stderr)
-        return 2
+        print(format_error(exc), file=sys.stderr)
+        return exc.exit_code
+    except Exception as exc:
+        error = InternalError(f"未预期的内部错误: {exc}")
+        error.__cause__ = exc
+        print(format_error(error), file=sys.stderr)
+        return error.exit_code
     return 0
