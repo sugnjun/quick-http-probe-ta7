@@ -41,3 +41,16 @@ FlowKit 配置文件必须是 UTF-8 编码的单个 JSON 对象。配置在加�
 
 阶段只允许上述四个字段。字段名、类型与依赖在加载时校验，校验失败发生在任何阶段执行之前。
 
+### 名称与依赖约束
+
+- `name` 与 `depends_on` 元素均不能包含空白字符，也不能有首尾空白。
+- 重复的阶段名触发 `E_DUPLICATE_STEP`。
+- `depends_on` 中重复的名称触发 `E_DUPLICATE_STEP`。
+- 自依赖触发 `E_CIRCULAR_DEPENDENCY`。
+- 引用不存在的阶段触发 `E_MISSING_DEPENDENCY`。
+- 依赖环触发 `E_CIRCULAR_DEPENDENCY`。
+
+### 执行顺序
+
+阶段按依赖图拓扑排序执行。若多个阶段同时就绪，按它们在 `pipeline` 数组中的声明顺序执行。每个阶段接收上一阶段的输出；`depends_on` 决定先后关系，不会改变传递链。
+
