@@ -54,3 +54,27 @@ FlowKit 配置文件必须是 UTF-8 编码的单个 JSON 对象。配置在加�
 
 阶段按依赖图拓扑排序执行。若多个阶段同时就绪，按它们在 `pipeline` 数组中的声明顺序执行。每个阶段接收上一阶段的输出；`depends_on` 决定先后关系，不会改变传递链。
 
+## 输出字段
+
+| 字段 | 必填 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- | --- |
+| `indent` | 否 | `null` 或整数 | `2` | `null` 输出单行紧凑 JSON；整数须在 `0` 到 `8` 之间 |
+| `sort_keys` | 否 | 布尔值 | `false` | 是否按字典序输出对象键 |
+
+`output` 只允许 `indent` 与 `sort_keys`。布尔值不是整数：`indent: true` 会被拒绝。CLI 的 `--indent` 与 `--sort-keys` / `--no-sort-keys` 在输出渲染前覆盖这些字段，不会写回配置文件。
+
+## 输入 JSON
+
+输入必须是标准 JSON，允许对象、数组、字符串、数字、布尔值和 `null`。解析器拒绝 `NaN`、`Infinity` 等非标准常量，也拒绝空输入。结果序列化同样禁止非标准常量。
+
+## 默认配置查找顺序
+
+未提供 `--config` 时，`load_default_config()` 按以下顺序查找 `default.json`：
+
+1. 源码目录的 `config/default.json`
+2. `sys.prefix/share/flowkit/default.json`
+3. `sys.base_prefix/share/flowkit/default.json`
+4. 当前工作目录的 `config/default.json`
+
+全部不存在时抛出 `E_CONFIG`，并列出已查找路径。可用绝对路径或相对路径通过 `-c/--config` 显式指定。
+
