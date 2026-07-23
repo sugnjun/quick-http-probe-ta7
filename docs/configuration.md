@@ -78,3 +78,18 @@ FlowKit 配置文件必须是 UTF-8 编码的单个 JSON 对象。配置在加�
 
 全部不存在时抛出 `E_CONFIG`，并列出已查找路径。可用绝对路径或相对路径通过 `-c/--config` 显式指定。
 
+## 程序化使用
+
+```python
+from flowkit.config import load_config
+from flowkit.pipeline import execute_pipeline
+
+config = load_config("examples/basic_pipeline.json")
+result = execute_pipeline(
+    [{"id": 1, "enabled": True, "user": {"name": "Ada"}}],
+    config,
+)
+value = result.raise_for_error()  # 失败时抛出原始 FlowkitError
+```
+
+`load_config()` 返回不可变的 `PipelineConfig`；`parse_config(raw, source)` 可直接校验已解析的 JSON 值。配置模型定义于 `flowkit.models`，兼容导出位于 `flowkit.config`。
