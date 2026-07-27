@@ -108,3 +108,44 @@ FlowKit 的操作是接收“当前值、参数、执行上下文”并输出新
 }
 ```
 
+## 组合与依赖
+
+阶段通过 `depends_on` 声明先后关系。执行时每个阶段接收上一阶段的输出，因此阶段配置数组中的顺序应体现数据传递链；`depends_on` 用于保证特定阶段先完成。
+
+```json
+{
+  "pipeline": [
+    {"name": "enabled_only", "type": "filter", "params": {"field": "enabled", "equals": true}},
+    {
+      "name": "flatten_user",
+      "type": "map",
+      "params": {"field": "user.name", "to": "username", "drop": true},
+      "depends_on": ["enabled_only"]
+    },
+    {
+      "name": "rename_id",
+      "type": "rename",
+      "params": {"mapping": {"id": "user_id"}},
+      "depends_on": ["flatten_user"]
+    }
+  ]
+}
+```
+
+详见 [examples/basic_pipeline.json](../examples/basic_pipeline.json) 与 [examples/README.md](../examples/README.md)。
+
+## 扩展操作
+
+作为库使用时，可通过 `StepRegistry` 注册自定义处理器：
+
+```python
+from flowkit.pipeline import StepRegistry, execute_pipeline
+
+registry = StepRegistry()
+
+@registry.step("double")
+def double(payload, context):
+    return payload * 2 if isinstance(payload, (int, float)) else payload
+```
+
+注册名称必须非空且唯一。处理器抛出的 `FlowkitError` 会被包装为带阶段信息的 `E_PIPELINE`；其他异常也会被包装，并保留原始异常为 `__cause__`。
