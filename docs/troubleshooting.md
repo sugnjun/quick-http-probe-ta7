@@ -57,3 +57,30 @@ flowkit: [E_CONFIG_MALFORMED] config/custom.json: JSON 解析失败（第 3 行�
 - 删除尾随逗号。
 - 确保文件以 UTF-8 保存。
 
+## 版本或字段错误
+
+```text
+flowkit: [E_TYPE_MISMATCH] config/custom.json: version 必须是 1，实际为 2
+flowkit: [E_TYPE_MISMATCH] config/custom.json: 配置根节点 包含未知字段: pipelines
+```
+
+处理：
+
+- `version` 必须是整数 `1`，不接受布尔值或字符串。
+- 配置根节点仅支持 `version`、`pipeline`、`output`。
+- 阶段仅支持 `name`、`type`、`params`、`depends_on`。
+
+## 阶段名称与依赖错误
+
+```text
+flowkit: [E_DUPLICATE_STEP] config/custom.json: 阶段名称 'clean' 名称不能重复（索引 2）
+flowkit: [E_MISSING_DEPENDENCY] config/custom.json: 阶段 'second' 依赖的阶段 'missing' 不存在
+flowkit: [E_CIRCULAR_DEPENDENCY] config/custom.json: 管线阶段存在循环依赖: a, b
+```
+
+处理：
+
+- 为每个阶段使用唯一、无空白字符的名称。
+- 检查 `depends_on` 拼写，并确保引用阶段已定义。
+- 移除依赖环中的一条边，使执行顺序可以单向展开。
+
