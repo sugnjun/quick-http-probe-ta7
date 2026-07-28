@@ -31,3 +31,29 @@ flowkit: [E_CODE] 具体消息
 | `E_PIPELINE_EXECUTION` | 3 | 管线执行阶段错误（保留码） |
 | `E_FLOWKIT` | 1 | 未预期的内部错误 |
 
+## 配置找不到
+
+```text
+flowkit: [E_CONFIG] 找不到默认配置文件，已查找:
+  - ...
+提示: 可通过 -c/--config 显式指定配置文件。
+```
+
+处理：
+
+- 使用仓库根目录下的 `config/default.json` 运行。
+- 用 `-c/--config` 传入有效配置路径。
+- 检查当前工作目录；默认配置查找包含当前目录下的 `config/default.json`。
+
+## 配置 JSON 损坏
+
+```text
+flowkit: [E_CONFIG_MALFORMED] config/custom.json: JSON 解析失败（第 3 行第 5 列: Expecting property name enclosed in double quotes）
+```
+
+处理：
+
+- 检查报错行列附近的逗号、引号与括号。
+- 删除尾随逗号。
+- 确保文件以 UTF-8 保存。
+
