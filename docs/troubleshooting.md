@@ -84,3 +84,43 @@ flowkit: [E_CIRCULAR_DEPENDENCY] config/custom.json: 管线阶段存在循环依
 - 检查 `depends_on` 拼写，并确保引用阶段已定义。
 - 移除依赖环中的一条边，使执行顺序可以单向展开。
 
+## 操作不支持
+
+```text
+flowkit: [E_UNKNOWN_OPERATION] config/custom.json: pipeline[0].type 仅支持 'filter', 'map', 'noop', 'rename'，实际为 'uppercase'
+提示: 请检查拼写，或改用已注册的内置操作。
+```
+
+处理：
+
+- 检查 `type` 拼写与大小写。
+- 内置操作见 [operations.md](operations.md)。
+- 自定义操作需通过 Python API 注册到 `StepRegistry`，CLI 不加载自定义处理器。
+
+## 输入 JSON 错误
+
+```text
+flowkit: [E_INPUT_MALFORMED] <stdin>: JSON 解析失败（第 1 行第 6 列: Expecting value）
+提示: 请检查逗号、引号与括号是否成对，且没有尾随逗号。
+```
+
+处理：
+
+- 确认输入不是空字符串。
+- 使用双引号包裹字符串与字段名。
+- 不要使用 `NaN`、`Infinity`、注释或尾随逗号。
+- 文件输入可用 `python -m json.tool input.json` 单独检查语法。
+
+## 操作执行失败
+
+```text
+flowkit: [E_PIPELINE] 阶段 'adults'（索引 0，类型 'filter'）执行失败: filter 操作必须且只能指定一个筛选条件（equals, not_equals, in, exists, gt, ge, lt, le）
+```
+
+处理：
+
+- 按 [operations.md](operations.md) 检查参数名、类型及条件数量。
+- `filter` 与 `map` 要求对象数组；`rename` 要求对象或对象数组。
+- `map` 缺少源字段时提供 `default`，或修正 `field`。
+- `rename` 的目标字段不能与已是对象的现有字段冲突。
+
