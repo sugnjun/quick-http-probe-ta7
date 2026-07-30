@@ -124,3 +124,29 @@ flowkit: [E_PIPELINE] 阶段 'adults'（索引 0，类型 'filter'）执行失�
 - `map` 缺少源字段时提供 `default`，或修正 `field`。
 - `rename` 的目标字段不能与已是对象的现有字段冲突。
 
+## 输出或缩进错误
+
+```text
+flowkit: [E_CONFIG_SCHEMA] output.indent 必须在 0 到 8 之间
+```
+
+处理：
+
+- `--indent` 与 `output.indent` 使用 `0` 到 `8` 的整数。
+- 使用 `null` 获得紧凑单行输出。
+- 确认输出目录存在且有写权限。
+
+## 使用日志定位
+
+```bash
+echo '[{"id": 1}]' |
+  flowkit --config examples/basic_pipeline.json --log-level debug 2> flowkit.log
+```
+
+每条日志是单行 JSON，包含事件名与阶段信息。关注：
+
+- `pipeline.started` / `pipeline.succeeded`：执行范围与耗时
+- `step.started` / `step.succeeded`：阶段顺序
+- `step.failed` / `pipeline.failed`：失败阶段、索引、类型与错误消息
+
+日志写入标准错误，不会污染标准输出中的结果 JSON。
