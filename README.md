@@ -28,6 +28,7 @@ flowkit --help
 也可以不安装，直接从仓库根目录运行：
 
 ```bash
+# Windows Git Bash / macOS / Linux
 PYTHONPATH=src python -m flowkit --help
 ```
 
