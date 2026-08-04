@@ -30,6 +30,9 @@ flowkit --help
 ```bash
 # Windows Git Bash / macOS / Linux
 PYTHONPATH=src python -m flowkit --help
+
+# Windows PowerShell
+$env:PYTHONPATH="src"; python -m flowkit --help
 ```
 
 ## 使用
