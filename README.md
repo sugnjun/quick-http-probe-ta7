@@ -35,7 +35,9 @@ PYTHONPATH=src python -m flowkit --help
 $env:PYTHONPATH="src"; python -m flowkit --help
 ```
 
-## 使用
+## Quickstart
+
+### 1. 原样传递 JSON
 
 从标准输入读取并输出到标准输出：
 
