@@ -54,7 +54,32 @@ echo '{"name": "flowkit", "enabled": true}' | flowkit
 }
 ```
 
-从文件读取并写入文件：
+### 2. 运行一个转换管线
+
+以 `examples/basic_pipeline.json` 为例，它先过滤已启用记录，再提取 `user.name`，最后重命名 `id`：
+
+```bash
+echo '[
+  {"id": 1, "enabled": true, "user": {"name": "Ada"}},
+  {"id": 2, "enabled": false, "user": {"name": "Bob"}}
+]' | flowkit --config examples/basic_pipeline.json
+```
+
+输出：
+
+```json
+[
+  {
+    "user_id": 1,
+    "username": "Ada",
+    "enabled": true
+  }
+]
+```
+
+完整输入、更多管线与预期输出见 [examples](examples/) 与 [examples/README.md](examples/README.md)。
+
+### 3. 文件到文件
 
 ```bash
 flowkit input.json -o output.json
