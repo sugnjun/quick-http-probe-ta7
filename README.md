@@ -86,7 +86,7 @@ flowkit input.json -o output.json
 flowkit --input input.json --config examples/basic_pipeline.json -o output.json
 ```
 
-使用指定配置，并覆盖输出格式：
+### 4. 覆盖输出格式
 
 ```bash
 flowkit input.json --config config/default.json --indent 4 --sort-keys
