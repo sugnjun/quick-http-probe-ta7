@@ -89,7 +89,7 @@ flowkit --input input.json --config examples/basic_pipeline.json -o output.json
 ### 4. 覆盖输出格式
 
 ```bash
-flowkit input.json --config config/default.json --indent 4 --sort-keys
+flowkit input.json --indent 4 --sort-keys
 ```
 
 参数说明：
