@@ -92,7 +92,15 @@ flowkit --input input.json --config examples/basic_pipeline.json -o output.json
 flowkit input.json --indent 4 --sort-keys
 ```
 
-参数说明：
+`--indent` 接受 `0` 到 `8`；`--sort-keys` / `--no-sort-keys` 覆盖配置中的 `output.sort_keys`。
+
+## CLI 参考
+
+```text
+flowkit [INPUT] [--input PATH] [-c PATH] [-o PATH]
+        [--indent N] [--sort-keys | --no-sort-keys]
+        [--log-level {silent,warning,info,debug}]
+```
 
 | 参数 | 说明 |
 | --- | --- |
