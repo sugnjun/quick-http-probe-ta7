@@ -106,8 +106,8 @@ flowkit [INPUT] [--input PATH] [-c PATH] [-o PATH]
 | --- | --- |
 | `INPUT` | 输入 JSON 文件；省略或 `-` 表示标准输入 |
 | `--input PATH` | 输入 JSON 文件路径（等价于位置参数 `INPUT`，不可同时使用） |
-| `-c, --config PATH` | 配置文件路径；默认使用 `config/default.json` |
-| `-o, --output PATH` | 输出文件；默认写入标准输出 |
+| `-c, --config PATH` | 配置文件路径；默认按源码目录、安装目录、当前目录顺序查找 `config/default.json` |
+| `-o, --output PATH` | 输出文件路径；`-` 或省略表示标准输出 |
 | `--indent N` | 覆盖输出缩进，范围 `0` 到 `8` |
 | `--sort-keys` / `--no-sort-keys` | 覆盖键排序设置 |
 
