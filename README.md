@@ -113,7 +113,7 @@ flowkit [INPUT] [--input PATH] [-c PATH] [-o PATH]
 | `--log-level LEVEL` | `silent`（默认）、`warning`、`info`、`debug`；日志写入标准错误 |
 | `-h, --help` | 显示帮助并退出 |
 
-CLI 成功时返回 `0`；配置、输入或输出错误返回 `2`，错误信息写入标准错误。
+命令行覆盖只影响输出格式，不会修改配置文件。
 
 ## 默认配置
 
