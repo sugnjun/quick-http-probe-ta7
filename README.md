@@ -115,7 +115,9 @@ flowkit [INPUT] [--input PATH] [-c PATH] [-o PATH]
 
 命令行覆盖只影响输出格式，不会修改配置文件。
 
-## 默认配置
+## 配置字段
+
+最小配置：
 
 ```json
 {
