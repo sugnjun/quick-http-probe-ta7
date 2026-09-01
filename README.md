@@ -135,12 +135,103 @@ flowkit [INPUT] [--input PATH] [-c PATH] [-o PATH]
 }
 ```
 
-- `version` 当前固定为 `1`，且只接受整数 `1`（不接受布尔值）。
-- `pipeline` 中每个阶段必须具备唯一语义的 `name`（非空、无空白字符），当前仅支持 `type: "noop"`。
-- `output.indent` 可为 `null` 或 `0` 到 `8` 的整数；`output.sort_keys` 必须为布尔值。
-- 配置中的未知字段会被拒绝并给出明确错误，避免拼写错误被静默忽略。
-- `noop` 阶段会校验配置有效性，但不修改 JSON 值。
-- 配置在加载后归一化为不可变 dataclass（`PipelineConfig`、`StageConfig`、`OutputConfig`），定义于 `src/flowkit/models.py`；`flowkit.config` 保持兼容导出。
+### 根节点
+
+| 字段 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- |
+| `version` | 是 | 整数 `1` | 只接受整数 `1`，不接受布尔值或其他版本 |
+| `pipeline` | 是 | 数组 | 阶段列表；空数组表示原样传递输入 |
+| `output` | 否 | 对象 | 输出格式，默认 `indent: 2`、`sort_keys: false` |
+
+根节点只允许以上三个字段；未知字段会被拒绝。
+
+### `pipeline[]` 阶段
+
+| 字段 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- |
+| `name` | 是 | 字符串 | 非空、无空白字符，且全配置唯一 |
+| `type` | 是 | 字符串 | `noop`、`filter`、`map`、`rename` 之一 |
+| `params` | 否 | 对象 | 操作参数；键必须为字符串 |
+| `depends_on` | 否 | 字符串数组 | 前置阶段名称；不能自依赖、重复或引用不存在的阶段 |
+
+阶段按 `depends_on` 形成的依赖图执行；同时就绪时按配置中的声明顺序执行。详细参数见 [docs/operations.md](docs/operations.md)。
+
+### `output`
+
+| 字段 | 必填 | 类型 | 说明 |
+| --- | --- | --- | --- |
+| `indent` | 否 | `null` 或整数 | `null` 表示单行紧凑输出；整数范围 `0` 到 `8` |
+| `sort_keys` | 否 | 布尔值 | 是否按字典序输出对象键 |
+
+配置加载后归一化为 `PipelineConfig`、`StageConfig`、`OutputConfig`（定义于 `src/flowkit/models.py`），`flowkit.config` 保留兼容导出。
+
+## 操作列表
+
+| 类型 | 作用 | 主要参数 |
+| --- | --- | --- |
+| `noop` | 原样传递当前值，不修改数据 | 无 |
+| `filter` | 筛选对象数组，支持点分路径与嵌套字段 | `field`，以及 `equals`、`not_equals`、`in`、`exists`、`gt`、`ge`、`lt`、`le` 中恰好一个条件 |
+| `map` | 把每个对象的源字段写入目标字段，可删除源字段 | `field`、`to`、可选 `default`、`drop` |
+| `rename` | 重命名对象或对象数组中的字段；未命中的字段保持不变 | `mapping`（旧名到新名的非空对象） |
+
+字段路径使用点号分隔，例如 `user.profile.age`；中间节点不是对象时视为字段不存在。操作均返回新值，不修改输入数据。
+
+## 错误处理
+
+CLI 成功返回 `0`。错误写入标准错误，格式为 `flowkit: [E_CODE] message`，部分错误附带 `提示:` 行。
+
+| 退出码 | 含义 |
+| --- | --- |
+| `0` | 执行成功 |
+| `1` | 未预期的内部错误（`E_FLOWKIT`） |
+| `2` | 配置、输入、输出或用法错误 |
+| `3` | 管线加载或执行错误（`E_PIPELINE`） |
+
+常见错误码：
+
+- `E_CONFIG`、`E_CONFIG_EMPTY`、`E_CONFIG_MALFORMED`、`E_CONFIG_SCHEMA`：配置文件缺失、为空、JSON 损坏或结构非法
+- `E_TYPE_MISMATCH`、`E_DUPLICATE_STEP`、`E_MISSING_DEPENDENCY`、`E_CIRCULAR_DEPENDENCY`、`E_UNKNOWN_OPERATION`：配置字段类型、阶段名称、依赖或操作类型错误
+- `E_INPUT`、`E_INPUT_MALFORMED`：输入无法读取或不是合法 JSON
+- `E_OUTPUT`：结果无法序列化或写入
+- `E_USAGE`：命令行参数冲突或用法错误
+
+示例：输入 JSON 语法错误。
+
+```bash
+$ echo '{"a": }' | flowkit
+flowkit: [E_INPUT_MALFORMED] <stdin>: JSON 解析失败（第 1 行第 6 列: Expecting value）
+提示: 请检查逗号、引号与括号是否成对，且没有尾随逗号。
+# 退出码: 2
+```
+
+示例：配置引用不存在的阶段。
+
+```bash
+$ flowkit input.json --config broken.json
+flowkit: [E_MISSING_DEPENDENCY] broken.json: 阶段 'second' 依赖的阶段 'missing' 不存在
+提示: 请检查 depends_on 中的名称拼写，或补上缺失的阶段。
+# 退出码: 2
+```
+
+示例：操作处理非法参数（运行期管线错误）。
+
+```bash
+$ echo '[{"n": 1}]' | flowkit --config bad-filter.json
+flowkit: [E_PIPELINE] 阶段 'positive'（索引 0，类型 'filter'）执行失败: filter 操作必须且只能指定一个筛选条件（...）
+# 退出码: 3
+```
+
+更多诊断与修复方式见 [docs/troubleshooting.md](docs/troubleshooting.md)。
+
+## 结构化日志
+
+默认 `--log-level silent` 不输出日志。其他级别会在标准错误输出 JSON Lines，每行包含 `timestamp`、`level`、`logger`、`message` 与 `event`，并按事件附带 `stage`、`stage_index`、`stage_type`、`duration_ms`、`success`、`error`、`source` 等字段。
+
+```bash
+echo '[{"id": 1}]' | flowkit --log-level info 2> flowkit.log
+```
+
+典型事件顺序：`pipeline.started`、`step.started`、`step.succeeded`（或 `step.failed`）、`pipeline.succeeded`（或 `pipeline.failed`）。
 
 ## 项目结构
 
