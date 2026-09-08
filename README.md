@@ -237,7 +237,13 @@ echo '[{"id": 1}]' | flowkit --log-level info 2> flowkit.log
 
 ```text
 .
-├── config/default.json      # 默认管线配置
+├── config/default.json          # 默认管线配置
+├── docs/
+│   ├── configuration.md         # 配置字段与校验规则
+│   ├── operations.md            # 操作参数与执行语义
+│   ├── troubleshooting.md       # 错误码与排错示例
+│   └── migration.md             # 版本迁移与设计说明
+├── examples/                    # 示例配置、输入及预期输出
 ├── src/flowkit/
 │   ├── __init__.py          # 包入口与公共 API
 │   ├── __main__.py          # python -m flowkit 入口
