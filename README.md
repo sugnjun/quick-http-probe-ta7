@@ -245,15 +245,19 @@ echo '[{"id": 1}]' | flowkit --log-level info 2> flowkit.log
 │   └── migration.md             # 版本迁移与设计说明
 ├── examples/                    # 示例配置、输入及预期输出
 ├── src/flowkit/
-│   ├── __init__.py          # 包入口与公共 API
-│   ├── __main__.py          # python -m flowkit 入口
-│   ├── cli.py               # 命令行参数与错误处理
-│   ├── config.py            # 配置加载和校验
-│   ├── models.py            # 强类型配置 dataclass
-│   ├── errors.py            # 异常类型
-│   ├── jsonio.py            # JSON 读写与渲染
-│   └── pipeline.py          # no-op 管线
-└── tests/                   # 标准库单元测试
+│   ├── __init__.py              # 包入口与公共 API
+│   ├── __main__.py              # python -m flowkit 入口
+│   ├── cli.py                   # 参数解析与错误/退出码映射
+│   ├── config.py                # 配置加载及兼容导出
+│   ├── models.py                # 不可变配置模型
+│   ├── errors.py                # 错误码与退出码
+│   ├── jsonio.py                # JSON 读写与渲染
+│   ├── logging.py               # 结构化日志
+│   ├── result.py                # 执行结果模型
+│   ├── validation.py            # 配置与依赖校验
+│   ├── operations/              # 操作注册表与内置操作
+│   └── pipeline/                # 加载、校验、拓扑排序与执行
+└── tests/                       # 标准库单元测试
 ```
 
 ## 测试
