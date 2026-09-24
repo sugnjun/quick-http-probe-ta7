@@ -10,6 +10,30 @@ from typing import Any, TextIO
 
 LOGGER_NAME = "flowkit"
 
+# CLI 与库共用的日志级别映射。None 表示静默（不挂载结构化输出）。
+LOG_LEVELS: dict[str, int | None] = {
+    "silent": None,
+    "warning": logging.WARNING,
+    "info": logging.INFO,
+    "debug": logging.DEBUG,
+}
+LOG_LEVEL_NAMES: tuple[str, ...] = tuple(LOG_LEVELS)
+
+
+def resolve_log_level(level: int | str) -> int:
+    """把日志级别名称或数值解析为 logging 级别整数。"""
+    if isinstance(level, str):
+        try:
+            resolved = LOG_LEVELS[level]
+        except KeyError as exc:
+            raise ValueError(f"不支持的日志级别: {level!r}") from exc
+        if resolved is None:
+            raise ValueError("silent 不是可配置的日志输出级别")
+        return resolved
+    if not isinstance(level, int) or isinstance(level, bool):
+        raise ValueError("日志级别必须是字符串或整数")
+    return level
+
 # 允许写入结构化日志的额外字段；避免覆盖 LogRecord 内置属性。
 LOG_FIELDS: frozenset[str] = frozenset(
     {
