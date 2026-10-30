@@ -11,8 +11,8 @@ from ..errors import FlowkitError, PipelineError
 from ..logging import get_logger, log_event
 from ..models import PipelineConfig
 from ..result import Result, StepResult
-from .loader import PipelineLoader, load_pipeline
-from .registry import StepRegistry, StepContext
+from .loader import LoadedStep, PipelineLoader
+from .registry import StepContext, StepRegistry
 
 STAGE_START = logging.INFO
 STAGE_SUCCESS = logging.INFO
