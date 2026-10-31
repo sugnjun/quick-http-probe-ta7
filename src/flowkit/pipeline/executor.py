@@ -34,6 +34,64 @@ class PipelineExecutor:
         self._loader = PipelineLoader(registry)
         self._logger = logger if logger is not None else get_logger()
 
+    def _log_pipeline_failure(
+        self,
+        error: PipelineError,
+        *,
+        duration_ms: float,
+        step_count: int,
+        source: str,
+    ) -> None:
+        log_event(
+            self._logger,
+            PIPELINE_FAILURE,
+            "pipeline.failed",
+            step_count=step_count,
+            success=False,
+            error=str(error),
+            duration_ms=duration_ms,
+            source=source,
+        )
+
+    def _fail_step(
+        self,
+        step: LoadedStep,
+        error: PipelineError,
+        *,
+        step_duration_ms: float,
+        total_duration_ms: float,
+        steps: list[StepResult],
+        source: str,
+    ) -> Result:
+        """记录失败步骤与管线日志，并返回统一的失败 Result。"""
+        step_result = StepResult(
+            index=step.index,
+            name=step.name,
+            step_type=step.step_type,
+            success=False,
+            error=error,
+            duration_ms=step_duration_ms,
+        )
+        steps.append(step_result)
+        log_event(
+            self._logger,
+            STAGE_FAILURE,
+            "step.failed",
+            stage=step.name,
+            stage_index=step.index,
+            stage_type=step.step_type,
+            success=False,
+            error=str(error),
+            duration_ms=step_result.duration_ms,
+        )
+        self._log_pipeline_failure(
+            error,
+            duration_ms=total_duration_ms,
+            step_count=len(steps),
+            source=source,
+        )
+        return Result.failed(error, tuple(steps), total_duration_ms)
+
     def run(self, payload: Any, config: PipelineConfig) -> Result:
         """按依赖顺序执行步骤；任一步骤失败立即停止并携带已完成步骤结果。"""
         started = time.perf_counter()
