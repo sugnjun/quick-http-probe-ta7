@@ -100,13 +100,8 @@ class PipelineExecutor:
             loaded = self._loader.load(config)
         except PipelineError as exc:
             duration_ms = (time.perf_counter() - started) * 1000
-            log_event(
-                self._logger,
-                PIPELINE_FAILURE,
-                "pipeline.failed",
-                stage="load",
-                success=False,
-                error=str(exc),
+            self._log_pipeline_failure(
+                exc,
                 duration_ms=duration_ms,
             )
             return Result.failed(exc, tuple(steps), duration_ms)
