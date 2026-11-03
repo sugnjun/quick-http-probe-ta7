@@ -103,6 +103,8 @@ class PipelineExecutor:
             self._log_pipeline_failure(
                 exc,
                 duration_ms=duration_ms,
+                step_count=0,
+                source=str(config.source),
             )
             return Result.failed(exc, tuple(steps), duration_ms)
 
