@@ -153,7 +153,6 @@ class PipelineExecutor:
                     steps=steps,
                     source=source,
                 )
-                return Result.failed(error, tuple(steps), duration_ms)
             except Exception as exc:
                 error = PipelineError(
                     f"阶段 {step.name!r}（索引 {step.index}，类型 {step.step_type!r}）抛出未预期异常: {exc}"
