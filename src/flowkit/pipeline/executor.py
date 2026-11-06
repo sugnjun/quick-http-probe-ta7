@@ -158,35 +158,12 @@ class PipelineExecutor:
                     f"阶段 {step.name!r}（索引 {step.index}，类型 {step.step_type!r}）抛出未预期异常: {exc}"
                 )
                 error.__cause__ = exc
-                step_result = StepResult(
-                    index=step.index,
-                    name=step.name,
-                    step_type=step.step_type,
-                    success=False,
-                    error=error,
-                    duration_ms=(time.perf_counter() - step_started) * 1000,
-                )
-                steps.append(step_result)
-                duration_ms = (time.perf_counter() - started) * 1000
-                log_event(
-                    self._logger,
-                    STAGE_FAILURE,
-                    "step.failed",
-                    stage=step.name,
-                    stage_index=step.index,
-                    stage_type=step.step_type,
-                    success=False,
-                    error=str(error),
-                    duration_ms=step_result.duration_ms,
-                )
-                log_event(
-                    self._logger,
-                    PIPELINE_FAILURE,
-                    "pipeline.failed",
-                    step_count=len(steps),
-                    success=False,
-                    error=str(error),
-                    duration_ms=duration_ms,
+                return self._fail_step(
+                    step,
+                    error,
+                    step_duration_ms=(time.perf_counter() - step_started) * 1000,
+                    total_duration_ms=(time.perf_counter() - started) * 1000,
+                    steps=steps,
                     source=source,
                 )
                 return Result.failed(error, tuple(steps), duration_ms)
