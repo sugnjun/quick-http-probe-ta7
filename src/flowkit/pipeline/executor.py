@@ -166,7 +166,6 @@ class PipelineExecutor:
                     steps=steps,
                     source=source,
                 )
-                return Result.failed(error, tuple(steps), duration_ms)
 
             outputs[step.name] = current
             step_result = StepResult(
