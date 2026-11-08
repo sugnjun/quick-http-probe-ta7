@@ -212,4 +212,4 @@ def execute_pipeline(
     return PipelineExecutor(registry, logger=logger).run(payload, config)
 
 
-__all__ = ["PipelineExecutor", "execute_pipeline", "load_pipeline"]
+__all__ = ["PipelineExecutor", "execute_pipeline"]
