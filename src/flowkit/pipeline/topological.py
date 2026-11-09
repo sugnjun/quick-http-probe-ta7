@@ -6,8 +6,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
-from typing import TYPE_CHECKING, Any
+import heapq
+from collections.abc import Sequence
 
 from ..errors import ErrorCode, PipelineError
 from ..models import StageConfig
