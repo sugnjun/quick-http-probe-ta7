@@ -44,6 +44,7 @@ def topological_order(stages: Sequence[StageConfig]) -> tuple[StageConfig, ...]:
         raise PipelineError(
             f"管线阶段存在循环依赖: {', '.join(blocked)}",
             code=ErrorCode.CIRCULAR_DEPENDENCY,
+            hint="请移除环上的某条依赖，使阶段形成单向链。",
         )
     return tuple(ordered)
 
