@@ -28,8 +28,6 @@ def topological_order(stages: Sequence[StageConfig]) -> tuple[StageConfig, ...]:
             dependents[dependency].append(stage.name)
         indegree[stage.name] = len(stage.depends_on)
 
-    import heapq
-
     ready = [(index, name) for name, (index, _) in by_name.items() if indegree[name] == 0]
     heapq.heapify(ready)
     ordered: list[StageConfig] = []
