@@ -326,8 +326,7 @@ def validate_dependencies(stages: Sequence[StageConfig]) -> None:
             seen.add(dependency)
         by_name[name] = (index, stage)
 
-    dependents: dict[str, list[str]] = {name: [] for name in by_name}
-    indegree: dict[str, int] = {}
+    # 先检查缺失依赖，再复用拓扑排序的确定性环检测，避免重复实现遍历逻辑。
     for stage in stages:
         for dependency in stage.depends_on:
             if dependency not in by_name:
