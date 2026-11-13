@@ -335,31 +335,10 @@ def validate_dependencies(stages: Sequence[StageConfig]) -> None:
                     code=ErrorCode.MISSING_DEPENDENCY,
                     hint="请检查 depends_on 中的名称拼写，或补上缺失的阶段。",
                 )
-            dependents[dependency].append(stage.name)
-        indegree[stage.name] = len(stage.depends_on)
 
-    ready = [
-        (index, name)
-        for name, (index, _) in by_name.items()
-        if indegree[name] == 0
-    ]
-    heapq.heapify(ready)
-    visited = 0
-    while ready:
-        _, name = heapq.heappop(ready)
-        visited += 1
-        for dependent in dependents[name]:
-            indegree[dependent] -= 1
-            if indegree[dependent] == 0:
-                heapq.heappush(ready, (by_name[dependent][0], dependent))
+    from .pipeline.topological import topological_order
 
-    if visited != len(stages):
-        blocked = sorted(name for name, degree in indegree.items() if degree > 0)
-        raise PipelineError(
-            f"管线阶段存在循环依赖: {', '.join(blocked)}",
-            code=ErrorCode.CIRCULAR_DEPENDENCY,
-            hint="请移除环上的某条依赖，使阶段形成单向链。",
-        )
+    topological_order(stages)
 
 
 def validate_pipeline_config(
