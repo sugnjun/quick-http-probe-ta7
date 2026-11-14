@@ -10,7 +10,7 @@ from pathlib import Path
 from .config import load_config, load_default_config
 from .errors import ConfigError, FlowkitError, InternalError, format_error
 from .jsonio import parse_json_text, read_json_text, render_json, write_json_text
-from .logging import configure_logging, get_logger, log_event
+from .logging import LOG_LEVEL_NAMES, LOG_LEVELS, configure_logging, get_logger, log_event
 from .models import validate_indent
 from .pipeline import execute_pipeline
 
