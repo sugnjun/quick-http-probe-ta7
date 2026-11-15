@@ -64,7 +64,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--log-level",
-        choices=("silent", "warning", "info", "debug"),
+        choices=LOG_LEVEL_NAMES,
         default="silent",
         help="结构化日志级别，默认 silent（不输出日志）",
     )
