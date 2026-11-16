@@ -71,14 +71,6 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-LOG_LEVELS = {
-    "silent": None,
-    "warning": logging.WARNING,
-    "info": logging.INFO,
-    "debug": logging.DEBUG,
-}
-
-
 def main(argv: list[str] | None = None) -> int:
     """运行 CLI，成功返回 0，用户错误返回 2。"""
     args = build_parser().parse_args(argv)
